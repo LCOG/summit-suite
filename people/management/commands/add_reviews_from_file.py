@@ -124,22 +124,6 @@ class Command(BaseCommand):
                 employee=employee, period_start_date=review_date
             ).exists()
             if not existing_reviews:
-                # Mark any not started PRs for this employee as completed
-                incomplete_prs = PerformanceReview.objects.filter(
-                    employee=employee,
-                    status=PerformanceReview.NEEDS_EVALUATION
-                )
-                for pr in incomplete_prs:
-                    self.stdout.write(
-                        'Marking incomplete review for employee {} {} for ' \
-                        'period {} - {} as processed.'.format(
-                            employee.user.first_name, employee.user.last_name,
-                            pr.period_start_date, pr.period_end_date
-                        )
-                    )
-                    pr.status = PerformanceReview.EVALUATION_HR_PROCESSED
-                    pr.save()
-                    
                 evaluation_type = PerformanceReview.ANNUAL_EVALUATION
                 lcog = Organization.objects.get(name='LCOG')
                 form = PRForm.objects.filter(
