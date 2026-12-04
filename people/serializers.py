@@ -359,10 +359,14 @@ class PerformanceReviewSerializer(PerformanceReviewBaseSerializer):
         queryset=Employee.objects.all(),
         write_only=True
     )
-    employee_division = serializers.SerializerMethodField()
-    employee_unit_or_program = serializers.SerializerMethodField()
+    employee_division = serializers.CharField(
+        source='unit_or_program.division.name', required=False
+    )
+    employee_unit_or_program = serializers.CharField(
+        source='unit_or_program.name', required=False
+    )
     employee_job_title = serializers.CharField(
-        source='employee.job_title.name', required=False
+        source='job_title.name', required=False
     )
     manager_pk = serializers.IntegerField(
         source='employee.manager.pk', read_only=True
@@ -415,23 +419,6 @@ class PerformanceReviewSerializer(PerformanceReviewBaseSerializer):
             'factors': factors,
             'anyNotApplicable': any_not_applicable
         }
-
-    @staticmethod
-    def get_employee_division(pr):
-        if all([
-            pr.employee.unit_or_program,
-            pr.employee.unit_or_program.division
-        ]):
-            return pr.employee.unit_or_program.division.name
-        else:
-            return ''
-    
-    @staticmethod
-    def get_employee_unit_or_program(pr):
-        if pr.employee.unit_or_program:
-            return pr.employee.unit_or_program.name
-        else:
-            return ''
     
     @staticmethod
     def get_evaluation(pr):
