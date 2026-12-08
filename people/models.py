@@ -731,13 +731,6 @@ class PerformanceReview(models.Model):
         (ANNUAL_EVALUATION, 'Annual evaluation'),
     ]
 
-    SEIU_PROBATIONARY_EVALUATION = 'S'
-    NON_SEIU_PROBATIONARY_EVALUATION = 'N'
-    PROBATIONARY_EVALUATION_TYPE_CHOICE = [
-        (SEIU_PROBATIONARY_EVALUATION, 'SEIU (180 day)'),
-        (NON_SEIU_PROBATIONARY_EVALUATION, 'Non-SEIU (6 month)'),
-    ]
-
     YES = 'Y'
     NO = 'N'
     NULLABLE_BOOLEAN_CHOICE = [
@@ -773,7 +766,6 @@ class PerformanceReview(models.Model):
     job_title = models.ForeignKey("JobTitle", blank=True, null=True, on_delete=models.SET_NULL)
 
     evaluation_type = models.CharField(_("evaluation type"), max_length=1, choices=EVALUATION_TYPE_CHOICE, default=ANNUAL_EVALUATION, blank=True, null=True)
-    probationary_evaluation_type = models.CharField(_("probationary evaluation type"), max_length=1, choices=PROBATIONARY_EVALUATION_TYPE_CHOICE, blank=True, null=True)
 
     step_increase = models.CharField(_("step increase"), max_length=1, choices=NULLABLE_BOOLEAN_CHOICE, blank=True, null=True)
     top_step_bonus = models.CharField(_("top step bonus"), max_length=1, choices=NULLABLE_BOOLEAN_CHOICE, blank=True, null=True)

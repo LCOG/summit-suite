@@ -216,20 +216,6 @@ if (maintenanceMode) {
           path: '/pr/:pk',
           name: 'pr-details',
           component: () => import('src/pages/reviews/ReviewDetail.vue'),
-          meta: { access: { module: 'review', flag: 'can_view_review' } },
-          children: [
-            {
-              path: 'self',
-              name: 'pr-self-evaluation',
-              component: () => import('pages/reviews/SelfEvaluation.vue'),
-              meta: { access: { module: 'review', flag: 'can_view_review' } }
-            }
-          ]
-        },
-        {
-          path: '/pr/:pk/self',
-          name: 'pr-self-evaluation',
-          component: () => import('pages/reviews/SelfEvaluation.vue'),
           meta: { access: { module: 'review', flag: 'can_view_review' } }
         },
         {
@@ -290,7 +276,7 @@ if (maintenanceMode) {
               meta: {
                 access: {module: 'secure', flag: 'can_view_secure_admin'}
               },
-            }, 
+            },
             {
               path: 'team/:pk',
               name: 'phish-team-detail',
@@ -533,7 +519,7 @@ if (maintenanceMode) {
             {
               path: 'transition',
               name: 'workflow-transition-form',
-              component: () => 
+              component: () =>
                 import('src/pages/workflows/EmployeeTransitionDetail.vue'),
               meta: { access: { module: 'process', flag: 'can_view_process' } }
             }

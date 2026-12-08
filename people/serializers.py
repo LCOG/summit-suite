@@ -374,6 +374,9 @@ class PerformanceReviewSerializer(PerformanceReviewBaseSerializer):
     manager_name = serializers.CharField(
         source='employee.manager.name', required=False, read_only=True
     )
+    evaluation_type = serializers.CharField(
+        required=False, read_only=True, source='get_evaluation_type_display'
+    )
     all_required_signatures = serializers.SerializerMethodField()
     position_description_link = serializers.SerializerMethodField()
     signed_position_description = serializers.FileField(required=False)
@@ -386,11 +389,10 @@ class PerformanceReviewSerializer(PerformanceReviewBaseSerializer):
             'employee_job_title', 'manager_pk', 'manager_name',
             'days_until_review', 'status', 'period_start_date',
             'period_end_date', 'effective_date', 'evaluation_type',
-            'probationary_evaluation_type', 'step_increase', 'top_step_bonus',
-            'action_other', 'evaluation_comments_employee',
-            'position_description_link', 'description_reviewed_employee',
-            'signed_position_description', 'all_required_signatures',
-            'employee_action_required'
+            'step_increase', 'top_step_bonus', 'action_other',
+            'evaluation_comments_employee', 'position_description_link',
+            'description_reviewed_employee', 'signed_position_description',
+            'all_required_signatures', 'employee_action_required'
         ]
 
     @staticmethod

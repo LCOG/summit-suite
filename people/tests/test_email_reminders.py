@@ -142,7 +142,6 @@ class ManagerWritesEvaluationTestCase(BaseEmailRemindersTestCase):
         #     # description_reviewed_employee: true,
         #     # evaluation_comments_employee: "I think this seems goodsdfsfsgsrgasdfsdf",
         #     # evaluation_type: "P",
-        #     # probationary_evaluation_type: "N",
         #     # step_increase: "Y",
         #     # top_step_bonus: "Y"
         # }
@@ -164,13 +163,11 @@ class ManagerWritesEvaluationTestCase(BaseEmailRemindersTestCase):
         # description_reviewed_employee: true
         # evaluation_comments_employee: "I think this seems goodsdfsfsgsrgasdfsdf"
         # evaluation_type: "P"
-        # probationary_evaluation_type: "N"
         # step_increase: "Y"
         # top_step_bonus: "Y"
 
         pr.description_reviewed_employee = True
         pr.evaluation_type = 'P'
-        pr.probationary_evaluation_type = 'N'
         pr.step_increase = 'Y'
         pr.top_step_bonus = 'Y'
         
@@ -252,7 +249,6 @@ class ManagerWritesEvaluationTestCase(BaseEmailRemindersTestCase):
             effective_date=datetime.date.today() + datetime.timedelta(60),
             description_reviewed_employee=True,
             evaluation_type='P',
-            probationary_evaluation_type='N',
             step_increase='Y',
             top_step_bonus='Y'
         )
@@ -302,7 +298,6 @@ class ManagerWritesEvaluationTestCase(BaseEmailRemindersTestCase):
             effective_date=datetime.date.today() + datetime.timedelta(60),
             description_reviewed_employee=True,
             evaluation_type='P',
-            probationary_evaluation_type='N',
             step_increase='Y',
             top_step_bonus='Y'
         )
@@ -349,7 +344,6 @@ class ManagerWritesEvaluationTestCase(BaseEmailRemindersTestCase):
             effective_date=datetime.date.today() + datetime.timedelta(60),
             description_reviewed_employee=True,
             evaluation_type='P',
-            probationary_evaluation_type='N',
             step_increase='Y',
             top_step_bonus='Y'
         )
@@ -397,7 +391,6 @@ class ManagerWritesEvaluationTestCase(BaseEmailRemindersTestCase):
             effective_date=datetime.date.today() + datetime.timedelta(60),
             description_reviewed_employee=True,
             evaluation_type='P',
-            probationary_evaluation_type='N',
             step_increase='Y',
             top_step_bonus='Y'
         )
@@ -446,7 +439,6 @@ class ManagerWritesEvaluationTestCase(BaseEmailRemindersTestCase):
             effective_date=datetime.date.today() + datetime.timedelta(60),
             description_reviewed_employee=True,
             evaluation_type='P',
-            probationary_evaluation_type='N',
             step_increase='Y',
             top_step_bonus='Y'
         )
@@ -514,7 +506,6 @@ class ManagerWritesEvaluationTestCase(BaseEmailRemindersTestCase):
             effective_date=datetime.date.today() + datetime.timedelta(60),
             description_reviewed_employee=True,
             evaluation_type='P',
-            probationary_evaluation_type='N',
             step_increase='Y',
             top_step_bonus='Y'
         )
