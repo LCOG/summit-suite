@@ -84,7 +84,7 @@ class EmployeeSerializer(serializers.HyperlinkedModelSerializer):
     is_expense_submitter = serializers.SerializerMethodField()
     is_expense_approver = serializers.SerializerMethodField()
     can_view_delegate = serializers.SerializerMethodField()
-    can_view_process = serializers.SerializerMethodField()
+    can_view_flow = serializers.SerializerMethodField()
     can_view_reserve = serializers.SerializerMethodField()
     can_view_reserve_admin = serializers.SerializerMethodField()
     can_view_review = serializers.SerializerMethodField()
@@ -115,7 +115,7 @@ class EmployeeSerializer(serializers.HyperlinkedModelSerializer):
             'email_opt_out_workflows_processes', 'is_all_workflows_admin',
             'admin_of_workflows', 'admin_of_processes', 'workflow_roles',
             'is_expense_submitter', 'is_expense_approver', 'can_view_delegate',
-            'can_view_process', 'can_view_reserve', 'can_view_reserve_admin',
+            'can_view_flow', 'can_view_reserve', 'can_view_reserve_admin',
             'can_view_review', 'can_view_schedule', 'can_view_secure',
             'can_view_secure_admin', 'can_view_mow_routes',
             'can_manage_mow_stops', 'workflow_display_options'
@@ -223,8 +223,8 @@ class EmployeeSerializer(serializers.HyperlinkedModelSerializer):
         return employee.can_view_delegate()
 
     @staticmethod
-    def get_can_view_process(employee):
-        return employee.can_view_process()
+    def can_view_flow(employee):
+        return employee.can_view_flow()
 
     @staticmethod
     def get_can_view_reserve(employee):

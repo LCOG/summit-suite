@@ -588,9 +588,9 @@ class Employee(models.Model):
             name='Can View Delegate'
         ).exists()
 
-    def can_view_process(self):
+    def can_view_flow(self):
         return self.user.groups.filter(
-            name='Can View Process'
+            name='Can View Flow'
         ).exists()
 
     def can_view_reserve(self):

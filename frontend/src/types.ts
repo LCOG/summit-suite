@@ -143,7 +143,7 @@ export interface EmployeeRetrieve {
   is_expense_approver: boolean
   can_view_delegate: boolean
   can_view_expense: boolean
-  can_view_process: boolean
+  can_view_flow: boolean
   can_view_reserve: boolean
   can_view_reserve_admin: boolean
   can_view_schedule: boolean

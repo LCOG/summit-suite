@@ -1,16 +1,16 @@
-export type AccessModule = 
-  'delegate' |  
+export type AccessModule =
+  'delegate' |
   'expense' |
   'process' |
   'reserve' |
   'review' |
   'schedule' |
   'secure'
-  
+
 export type AccessFlag =
-  | 'can_view_delegate'  
+  | 'can_view_delegate'
   | 'can_view_expense'
-  | 'can_view_process'
+  | 'can_view_flow'
   | 'can_view_reserve'
   | 'can_view_reserve_admin'
   | 'can_view_review'
@@ -37,7 +37,7 @@ export interface AccessProfile {
   can_view_schedule: boolean
   can_view_secure: boolean
   can_view_secure_admin: boolean
-  can_view_process: boolean
+  can_view_flow: boolean
   can_view_reserve: boolean
   can_view_reserve_admin: boolean
   can_view_review: boolean
@@ -67,7 +67,7 @@ const accessChecks: Record<AccessFlag, (profile: AccessProfile) => boolean> = {
       profile.is_fiscal_employee
     )
   },
-  can_view_process: profile => profile.can_view_process,
+  can_view_flow: profile => profile.can_view_flow,
   can_view_reserve: profile => profile.can_view_reserve,
   can_view_reserve_admin: profile => profile.can_view_reserve_admin,
   can_view_review: profile => profile.can_view_review,
