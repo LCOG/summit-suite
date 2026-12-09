@@ -9,7 +9,9 @@
     >
       <template v-slot:body-cell-dates="props">
         <q-td key="dates" :props="props">
-          <div>{{ displayRequestDate(props.row) }}</div>
+          <div>
+            {{ displayRequestDate(props.row) }} ({{ displayHours(props.row) }}h)
+          </div>
         </q-td>
       </template>
       <template v-slot:body-cell-notes="props">
@@ -177,6 +179,7 @@ import { QTableProps } from 'quasar'
 import { readableDateNEW, readableDateTimeNEW, readableTime } from 'src/filters'
 import { useTimeOffStore } from 'src/stores/timeoff'
 import { TimeOffRequestRetrieve } from 'src/types'
+import { totalHours } from 'src/utils'
 
 const timeOffStore = useTimeOffStore()
 
@@ -225,6 +228,15 @@ function displayRequestDate(row: TimeOffRequestRetrieve): string {
       ${displayDateTime(row.end_date.toString(), row.end_time)}`
   }
 }
+
+function displayHours(row: TimeOffRequestRetrieve): string {
+  return totalHours(
+    { from: row.start_date.toString(), to: row.end_date.toString() },
+    row.start_time ?? '08:00',
+    row.end_time ?? '17:00'
+  ).toString()
+}
+
 
 function managedTimeOffRequests() {
   return timeOffStore.managedTimeOffRequests

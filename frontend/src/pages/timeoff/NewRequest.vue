@@ -64,6 +64,9 @@
         </div>
       </div>
     </div>
+    <div class="text-bold q-mt-sm">
+      Total Requested: {{ totalHours(dates, startTime, endTime) }} hours
+    </div>
     <q-input
       v-model="note"
       label="Public Note (visible to team members)"
@@ -94,6 +97,7 @@ import {
   EmployeeConflictingResponsibilities, TimeOffRequestCreate, TimeOffRequestDates
 } from 'src/types'
 import { useTimeOffStore } from 'src/stores/timeoff'
+import { totalHours } from 'src/utils'
 
 const quasar = useQuasar()
 const router = useRouter()
