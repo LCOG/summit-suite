@@ -101,7 +101,7 @@ def send_manager_pr_notices():
         if review.evaluation_type == PerformanceReview.PROBATIONARY_EVALUATION:
             suffix = ' (Probationary)'
         else:
-            suffix = ''
+            suffix = ' (Annual)'
 
         body_lines.append(
             f'- {review.employee.name}: {review.period_end_date.strftime("%m/%d/%Y")}{suffix}\n'

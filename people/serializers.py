@@ -84,7 +84,7 @@ class EmployeeSerializer(serializers.HyperlinkedModelSerializer):
     is_expense_submitter = serializers.SerializerMethodField()
     is_expense_approver = serializers.SerializerMethodField()
     can_view_delegate = serializers.SerializerMethodField()
-    can_view_process = serializers.SerializerMethodField()
+    can_view_flow = serializers.SerializerMethodField()
     can_view_reserve = serializers.SerializerMethodField()
     can_view_reserve_admin = serializers.SerializerMethodField()
     can_view_review = serializers.SerializerMethodField()
@@ -115,7 +115,7 @@ class EmployeeSerializer(serializers.HyperlinkedModelSerializer):
             'email_opt_out_workflows_processes', 'is_all_workflows_admin',
             'admin_of_workflows', 'admin_of_processes', 'workflow_roles',
             'is_expense_submitter', 'is_expense_approver', 'can_view_delegate',
-            'can_view_process', 'can_view_reserve', 'can_view_reserve_admin',
+            'can_view_flow', 'can_view_reserve', 'can_view_reserve_admin',
             'can_view_review', 'can_view_schedule', 'can_view_secure',
             'can_view_secure_admin', 'can_view_mow_routes',
             'can_manage_mow_stops', 'workflow_display_options'
@@ -223,8 +223,8 @@ class EmployeeSerializer(serializers.HyperlinkedModelSerializer):
         return employee.can_view_delegate()
 
     @staticmethod
-    def get_can_view_process(employee):
-        return employee.can_view_process()
+    def can_view_flow(employee):
+        return employee.can_view_flow()
 
     @staticmethod
     def get_can_view_reserve(employee):
@@ -359,16 +359,23 @@ class PerformanceReviewSerializer(PerformanceReviewBaseSerializer):
         queryset=Employee.objects.all(),
         write_only=True
     )
-    employee_division = serializers.SerializerMethodField()
-    employee_unit_or_program = serializers.SerializerMethodField()
+    employee_division = serializers.CharField(
+        source='unit_or_program.division.name', required=False
+    )
+    employee_unit_or_program = serializers.CharField(
+        source='unit_or_program.name', required=False
+    )
     employee_job_title = serializers.CharField(
-        source='employee.job_title.name', required=False
+        source='job_title.name', required=False
     )
     manager_pk = serializers.IntegerField(
         source='employee.manager.pk', read_only=True
     )
     manager_name = serializers.CharField(
         source='employee.manager.name', required=False, read_only=True
+    )
+    evaluation_type = serializers.CharField(
+        required=False, read_only=True, source='get_evaluation_type_display'
     )
     all_required_signatures = serializers.SerializerMethodField()
     position_description_link = serializers.SerializerMethodField()
@@ -382,11 +389,10 @@ class PerformanceReviewSerializer(PerformanceReviewBaseSerializer):
             'employee_job_title', 'manager_pk', 'manager_name',
             'days_until_review', 'status', 'period_start_date',
             'period_end_date', 'effective_date', 'evaluation_type',
-            'probationary_evaluation_type', 'step_increase', 'top_step_bonus',
-            'action_other', 'evaluation_comments_employee',
-            'position_description_link', 'description_reviewed_employee',
-            'signed_position_description', 'all_required_signatures',
-            'employee_action_required'
+            'step_increase', 'top_step_bonus', 'action_other',
+            'evaluation_comments_employee', 'position_description_link',
+            'description_reviewed_employee', 'signed_position_description',
+            'all_required_signatures', 'employee_action_required'
         ]
 
     @staticmethod
@@ -415,23 +421,6 @@ class PerformanceReviewSerializer(PerformanceReviewBaseSerializer):
             'factors': factors,
             'anyNotApplicable': any_not_applicable
         }
-
-    @staticmethod
-    def get_employee_division(pr):
-        if all([
-            pr.employee.unit_or_program,
-            pr.employee.unit_or_program.division
-        ]):
-            return pr.employee.unit_or_program.division.name
-        else:
-            return ''
-    
-    @staticmethod
-    def get_employee_unit_or_program(pr):
-        if pr.employee.unit_or_program:
-            return pr.employee.unit_or_program.name
-        else:
-            return ''
     
     @staticmethod
     def get_evaluation(pr):

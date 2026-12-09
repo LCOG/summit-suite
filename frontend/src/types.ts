@@ -143,7 +143,7 @@ export interface EmployeeRetrieve {
   is_expense_approver: boolean
   can_view_delegate: boolean
   can_view_expense: boolean
-  can_view_process: boolean
+  can_view_flow: boolean
   can_view_reserve: boolean
   can_view_reserve_admin: boolean
   can_view_schedule: boolean
@@ -294,7 +294,6 @@ export interface ReviewRetrieve {
   period_end_date: Date
   effective_date: Date
   evaluation_type: string
-  probationary_evaluation_type: string
   step_increase: string
   top_step_bonus: string
   action_other: string
@@ -323,8 +322,6 @@ export interface PerformanceReviewCreate {
 }
 
 export interface PerformanceReviewUpdate {
-  evaluation_type: string
-  probationary_evaluation_type: string
   step_increase: string
   top_step_bonus: string
   action_other: string
@@ -334,7 +331,6 @@ export interface PerformanceReviewUpdate {
 
 export interface PerformanceReviewUpdatePartial {
   evaluation_type?: string
-  probationary_evaluation_type?: string
   step_increase?: string
   top_step_bonus?: string
   action_other?: string
@@ -809,7 +805,6 @@ export interface TeleworkApplicationUpdate {
 
 export interface TeleworkApplicationUpdatePartial {
   evaluation_type?: string
-  probationary_evaluation_type?: string
   step_increase?: string
   top_step_bonus?: string
   action_other?: string

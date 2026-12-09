@@ -25,89 +25,49 @@
       v-if="!props.print"
     />
     <h4 class="text-bold text-center">Performance Evaluation Report</h4>
-    
+
     <!-- Metadata -->
     <div
       class="eval-grid-container"
       v-if="!currentUserIsEmployee() || managerHasSigned()"
     >
       <div class="eval-box eval-box-1">
-          <div class="row text-bold">Employee:</div>
-          <div class="row">{{ employeeName }}</div>
+          <div class="row">Employee:</div>
+          <div class="row text-bold">{{ employeeName }}</div>
       </div>
       <div class="eval-box eval-box-2">
-          <div class="row text-bold">Manager:</div>
-          <div class="row">{{ managerName }}</div>
+          <div class="row">Manager:</div>
+          <div class="row text-bold">{{ managerName }}</div>
       </div>
       <div class="eval-box eval-box-3">
-          <div class="row text-bold">Performance Period:</div>
-          <div class="row">
+          <div class="row">Performance Period:</div>
+          <div class="row text-bold">
             {{ readableDateNEW(periodStartDate) }} -
             {{ readableDateNEW(periodEndDate) }}
           </div>
       </div>
       <div class="eval-box eval-box-4">
-          <div class="row text-bold">Effective Date:</div>
-          <div class="row">{{ readableDateNEW(effectiveDate) }}</div>
+          <div class="row">Effective Date:</div>
+          <div class="row text-bold">{{ readableDateNEW(effectiveDate) }}</div>
       </div>
       <div class="eval-box eval-box-5">
-          <div class="row text-bold">Division:</div>
-          <div class="row">{{ division }}</div>
+          <div class="row">Division:</div>
+          <div class="row text-bold">{{ division }}</div>
       </div>
       <div class="eval-box eval-box-6">
-          <div class="row text-bold">Unit/Program:</div>
-          <div class="row">{{ unitOrProgram }}</div>
+          <div class="row">Unit/Program:</div>
+          <div class="row text-bold">{{ unitOrProgram }}</div>
       </div>
       <div class="eval-box eval-box-7">
-          <div class="row text-bold">Job Title:</div>
-          <div class="row">{{ jobTitle }}</div>
+          <div class="row">Job Title:</div>
+          <div class="row text-bold">{{ jobTitle }}</div>
       </div>
-      <div class="row eval-box eval-box-full eval-box-full-1 text-bold">
-        <div class="text-uppercase">Evaluation Type:</div>
-        <div class="eval-box-full-1-probationary">
-          <div class="label-radio-pair">
-            <q-radio
-              v-model="evaluationType"
-              val="P"
-              :disable="!currentUserIsManagerOfEmployee() ||
-                employeeHasSigned()"
-            />
-            <div class="text-uppercase">Probat&shy;ionary:</div>
-          </div>
-          <div class="label-radio-pair">
-            <q-radio
-              v-model="probationaryEvaluationType"
-              val="S"
-              :disable="evaluationType != 'P' ||
-                !currentUserIsManagerOfEmployee() || employeeHasSigned()"
-            />
-            <div>180 days</div>
-          </div>
-          <div class="label-radio-pair">
-            <q-radio
-              v-model="probationaryEvaluationType"
-              val="N"
-              :disable="evaluationType != 'P' ||
-                !currentUserIsManagerOfEmployee() || employeeHasSigned()"
-            />
-            <div>6 months</div>
-          </div>
-        </div>
-        <div class="eval-box-full-1-annual">
-          <div class="label-radio-pair">
-            <q-radio
-              v-model="evaluationType"
-              val="A"
-              @input="() => probationaryEvaluationType = ''"
-              :disable="!currentUserIsManagerOfEmployee() ||
-                employeeHasSigned()"
-            />
-            <div class="text-uppercase">Annual</div>
-          </div>
-        </div>
+      <div class="eval-box eval-box-8">
+          <div class="row">Evaluation Type:</div>
+          <div class="row text-bold">{{ evaluationType }}</div>
       </div>
       <div class="row eval-box eval-box-full eval-box-full-2">
-        <div class="text-uppercase text-bold">Action:</div>
+        <div class="text-uppercase">Action:</div>
         <div class="label-radio-triplet">
           <div class="text-bold" id="step-increase">Step Increase:</div>
           <q-radio
@@ -189,7 +149,7 @@
     </div>
     <div v-else>
       <!-- MANAGERS -->
-      
+
       <!-- Employee's Self-Evaluation -->
       <div
         v-if="evaluationCommentsEmployee.length"
@@ -227,7 +187,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="q-pa-md row items-start q-gutter-md">
         <q-card
           v-for="note in reviewNotes"
@@ -289,7 +249,7 @@
       <h5 class="text-uppercase text-bold q-my-md">
         <u>I. Performance Factors Reviewed</u>
       </h5>
-      
+
       <div class="factors-grid-container">
         <!-- Desktop/Tablet Headers -->
         <div class="factors-header-box text-bold text-center
@@ -639,14 +599,18 @@
 }
 .eval-box-5 {
   grid-column-start: 1;
-  grid-column-end: 5;
+  grid-column-end: 4;
 }
 .eval-box-6 {
-  grid-column-start: 5;
-  grid-column-end: 9;
+  grid-column-start: 4;
+  grid-column-end: 7;
 }
 .eval-box-7 {
-  grid-column-start: 9;
+  grid-column-start: 7;
+  grid-column-end: 10;
+}
+.eval-box-8 {
+  grid-column-start: 10;
   grid-column-end: 13;
 }
 .eval-box-full {
@@ -711,25 +675,29 @@
   }
   .eval-box-2 {
     grid-column-start: 1;
-    grid-column-end: 6;
+    grid-column-end: 13;
   }
   .eval-box-3 {
-    grid-column-start: 6;
-    grid-column-end: 13;
+    grid-column-start: 1;
+    grid-column-end: 6;
   }
   .eval-box-4 {
-    grid-column-start: 1;
-    grid-column-end: 6;
-  }
-  .eval-box-5 {
     grid-column-start: 6;
     grid-column-end: 13;
   }
-  .eval-box-6 {
+  .eval-box-5 {
     grid-column-start: 1;
     grid-column-end: 6;
   }
+  .eval-box-6 {
+    grid-column-start: 6;
+    grid-column-end: 13;
+  }
   .eval-box-7 {
+    grid-column-start: 1;
+    grid-column-end: 6;
+  }
+  .eval-box-8 {
     grid-column-start: 6;
     grid-column-end: 13;
   }
@@ -915,7 +883,6 @@ let division = ref('')
 let unitOrProgram = ref('')
 let jobTitle = ref('')
 
-let evaluationTypeCurrentVal = ref('')
 let evaluationType = ref('')
 let probationaryEvaluationTypeCurrentVal = ref('')
 let probationaryEvaluationType = ref('')
@@ -992,7 +959,6 @@ function peerFeedbackLink(): string {
 
 function valuesAreChanged(): boolean {
   if (
-    evaluationType.value == evaluationTypeCurrentVal.value &&
     probationaryEvaluationType.value ==
       probationaryEvaluationTypeCurrentVal.value &&
     stepIncrease.value == stepIncreaseCurrentVal.value &&
@@ -1067,7 +1033,7 @@ function retrievePerformanceReview() {
 
           prPk.value = pr.pk.toString()
           form.value = pr.form
-          
+
           employeeName.value = pr.employee_name
           managerName.value = pr.manager_name
           periodStartDate.value = pr.period_start_date
@@ -1078,10 +1044,6 @@ function retrievePerformanceReview() {
           jobTitle.value = pr.employee_job_title
 
           evaluationType.value = pr.evaluation_type
-          evaluationTypeCurrentVal.value = evaluationType.value
-          probationaryEvaluationType.value = pr.probationary_evaluation_type
-          probationaryEvaluationTypeCurrentVal.value =
-            probationaryEvaluationType.value
           stepIncrease.value = pr.step_increase
           stepIncreaseCurrentVal.value = stepIncrease.value
           topStepBonus.value = pr.top_step_bonus
@@ -1123,8 +1085,6 @@ function retrieveReviewNotes(): void {
 function updatePerformanceReview() {
   return new Promise((resolve, reject) => {
     reviewStore.updatePerformanceReview(prPk.value.toString(), {
-      evaluation_type: evaluationType.value,
-      probationary_evaluation_type: probationaryEvaluationType.value,
       step_increase: stepIncrease.value,
       top_step_bonus: topStepBonus.value,
       action_other: actionOther.value,
@@ -1134,9 +1094,6 @@ function updatePerformanceReview() {
     .then((pr) => {
       status.value = pr.status
 
-      evaluationTypeCurrentVal.value = pr.evaluation_type
-      probationaryEvaluationTypeCurrentVal.value =
-        pr.probationary_evaluation_type
       stepIncreaseCurrentVal.value = pr.step_increase
       topStepBonusCurrentVal.value = pr.top_step_bonus
       actionOtherCurrentVal.value = pr.action_other

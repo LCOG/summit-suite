@@ -588,9 +588,9 @@ class Employee(models.Model):
             name='Can View Delegate'
         ).exists()
 
-    def can_view_process(self):
+    def can_view_flow(self):
         return self.user.groups.filter(
-            name='Can View Process'
+            name='Can View Flow'
         ).exists()
 
     def can_view_reserve(self):
@@ -731,13 +731,6 @@ class PerformanceReview(models.Model):
         (ANNUAL_EVALUATION, 'Annual evaluation'),
     ]
 
-    SEIU_PROBATIONARY_EVALUATION = 'S'
-    NON_SEIU_PROBATIONARY_EVALUATION = 'N'
-    PROBATIONARY_EVALUATION_TYPE_CHOICE = [
-        (SEIU_PROBATIONARY_EVALUATION, 'SEIU (180 day)'),
-        (NON_SEIU_PROBATIONARY_EVALUATION, 'Non-SEIU (6 month)'),
-    ]
-
     YES = 'Y'
     NO = 'N'
     NULLABLE_BOOLEAN_CHOICE = [
@@ -767,9 +760,12 @@ class PerformanceReview(models.Model):
     period_start_date = models.DateField(_("performance period start date"), auto_now=False, auto_now_add=False)
     period_end_date = models.DateField(_("performance period end date"), auto_now=False, auto_now_add=False)
     effective_date = models.DateField(_("effective date"), auto_now=False, auto_now_add=False, blank=True, null=True)
+    unit_or_program = models.ForeignKey(
+        "UnitOrProgram", blank=True, null=True, on_delete=models.SET_NULL
+    )
+    job_title = models.ForeignKey("JobTitle", blank=True, null=True, on_delete=models.SET_NULL)
 
     evaluation_type = models.CharField(_("evaluation type"), max_length=1, choices=EVALUATION_TYPE_CHOICE, default=ANNUAL_EVALUATION, blank=True, null=True)
-    probationary_evaluation_type = models.CharField(_("probationary evaluation type"), max_length=1, choices=PROBATIONARY_EVALUATION_TYPE_CHOICE, blank=True, null=True)
 
     step_increase = models.CharField(_("step increase"), max_length=1, choices=NULLABLE_BOOLEAN_CHOICE, blank=True, null=True)
     top_step_bonus = models.CharField(_("top step bonus"), max_length=1, choices=NULLABLE_BOOLEAN_CHOICE, blank=True, null=True)
@@ -929,6 +925,10 @@ class PerformanceReview(models.Model):
         if not self.effective_date:
             self.effective_date = self.period_end_date + \
                 datetime.timedelta(days=1)
+        if not self.job_title:
+            self.job_title = self.employee.job_title
+        if not self.unit_or_program:
+            self.unit_or_program = self.employee.unit_or_program
         super().save(*args, **kwargs)
 
 

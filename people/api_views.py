@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.apps import apps
 from django.contrib.auth.models import Group, User
@@ -512,9 +512,6 @@ class PerformanceReviewViewSet(viewsets.ModelViewSet):
 
     def update(self, request, pk=None):
         pr = PerformanceReview.objects.get(pk=pk)
-        pr.evaluation_type = request.data['evaluation_type']
-        pr.probationary_evaluation_type = \
-            request.data['probationary_evaluation_type']
         pr.step_increase = request.data['step_increase']
         pr.top_step_bonus = request.data['top_step_bonus']
         pr.action_other = request.data['action_other']
@@ -522,11 +519,6 @@ class PerformanceReviewViewSet(viewsets.ModelViewSet):
         pr.evaluation_comments_employee = \
             request.data['evaluation_comments_employee']
         if pr.status == PerformanceReview.NEEDS_EVALUATION and all([
-            (pr.evaluation_type == 'A' or
-                (pr.evaluation_type == 'P' and
-                    pr.probationary_evaluation_type != None
-                )
-            ),
             pr.step_increase != None,
             pr.top_step_bonus != None,
             # Make sure all factors are filled out
@@ -536,7 +528,10 @@ class PerformanceReviewViewSet(viewsets.ModelViewSet):
             # all(pr.data.get(long_response[0]) is not None for long_response in pr.form.long_responses),
         ]):
             pr.status = PerformanceReview.EVALUATION_WRITTEN
-            send_evaluation_written_email_to_employee(pr.employee, pr)
+            SignatureReminder.objects.create(
+                review=pr, employee=request.user.employee,
+                next_date=date.today()
+            )
         pr.save()
         serialized_review = PerformanceReviewSerializer(pr,
             context={'request': request})
@@ -669,7 +664,9 @@ class SignatureViewSet(viewsets.ModelViewSet):
             pr_manager_has_signed = Signature.objects.filter(
                 review=pr, employee=pr.employee.manager
             ).count()
-            if pr_employee_has_signed and pr_manager_has_signed:
+            if pr_manager_has_signed and not pr_employee_has_signed:
+                send_evaluation_written_email_to_employee(pr.employee, pr)
+            elif pr_employee_has_signed and pr_manager_has_signed:
                 # If the PR manager is the division director, mark as approved
                 # now that both manager and employee have signed
                 if (

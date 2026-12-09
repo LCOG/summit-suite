@@ -45,7 +45,7 @@ export const useUserStore = defineStore('user', {
       is_expense_approver: false,
       can_view_delegate: false,
       can_view_expense: false,
-      can_view_process: false,
+      can_view_flow: false,
       can_view_reserve: false,
       can_view_reserve_admin: false,
       can_view_review: false,
@@ -123,7 +123,7 @@ export const useUserStore = defineStore('user', {
             this.profile.is_expense_approver = resp.data.is_expense_approver
             this.profile.can_view_delegate = resp.data.can_view_delegate
             this.profile.can_view_expense = resp.data.can_view_expense
-            this.profile.can_view_process = resp.data.can_view_process
+            this.profile.can_view_flow = resp.data.can_view_flow
             this.profile.can_view_reserve = resp.data.can_view_reserve
             this.profile.can_view_reserve_admin = resp.data.can_view_reserve_admin
             this.profile.can_view_schedule = resp.data.can_view_schedule
