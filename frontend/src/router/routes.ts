@@ -455,7 +455,7 @@ if (maintenanceMode) {
           path: '/workflows',
           name: 'workflows',
           component: () => import('pages/workflows/WorkflowsBase.vue'),
-          meta: { access: { module: 'process', flag: 'can_view_flow' } },
+          meta: { access: { module: 'flow', flag: 'can_view_flow' } },
           children: [
             {
               path: '',
@@ -466,14 +466,14 @@ if (maintenanceMode) {
               path: 'dashboard',
               name: 'workflow-dashboard',
               component: () => import('pages/workflows/WorkflowDashboard.vue'),
-              meta: { access: { module: 'process', flag: 'can_view_flow' } }
+              meta: { access: { module: 'flow', flag: 'can_view_flow' } }
             },
             {
               path: 'complete',
               name: 'workflows-complete',
               component: () =>
                 import('src/pages/workflows/WorkflowsComplete.vue'),
-              meta: { access: { module: 'process', flag: 'can_view_flow' } }
+              meta: { access: { module: 'flow', flag: 'can_view_flow' } }
               // TODO: For now we just have one complete page/table
               // children: [
               //   {
@@ -497,7 +497,7 @@ if (maintenanceMode) {
               name: 'workflows-archived',
               component: () =>
                 import('src/pages/workflows/WorkflowsArchived.vue'),
-              meta: { access: { module: 'process', flag: 'can_view_flow' } }
+              meta: { access: { module: 'flow', flag: 'can_view_flow' } }
             }
           ]
         },
@@ -507,21 +507,21 @@ if (maintenanceMode) {
           component: () => {
             return import('src/pages/workflows/WorkflowInstanceDetail.vue')
           },
-          meta: { access: { module: 'process', flag: 'can_view_flow' } },
+          meta: { access: { module: 'flow', flag: 'can_view_flow' } },
           children: [
             {
               path: 'processes',
               name: 'workflow-processes',
               component: () =>
                 import('src/pages/workflows/WorkflowProcesses.vue'),
-              meta: { access: { module: 'process', flag: 'can_view_flow' } }
+              meta: { access: { module: 'flow', flag: 'can_view_flow' } }
             },
             {
               path: 'transition',
               name: 'workflow-transition-form',
               component: () =>
                 import('src/pages/workflows/EmployeeTransitionDetail.vue'),
-              meta: { access: { module: 'process', flag: 'can_view_flow' } }
+              meta: { access: { module: 'flow', flag: 'can_view_flow' } }
             }
           ]
         }

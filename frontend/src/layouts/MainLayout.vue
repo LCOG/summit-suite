@@ -147,7 +147,7 @@ const navLinks: Array<LinkData> = [
     title: 'Flow',
     icon: 'double_arrow',
     link: '/workflows',
-    access: { module: 'process', flag: 'can_view_flow' }
+    access: { module: 'flow', flag: 'can_view_flow' }
   },
   {
     title: 'Reserve',

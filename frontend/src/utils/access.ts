@@ -1,7 +1,7 @@
 export type AccessModule =
   'delegate' |
   'expense' |
-  'process' |
+  'flow' |
   'reserve' |
   'review' |
   'schedule' |
