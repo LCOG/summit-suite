@@ -3,8 +3,8 @@ import { defineStore } from 'pinia'
 
 import { apiURL, handlePromiseError } from 'src/stores/index'
 import { useUserStore } from 'src/stores/user'
-import { 
-  EmployeeConflictingResponsibilities, TimeOffRequestAcknowledge,
+import {
+  EmployeeConflictingResponsibilities, RequestType, TimeOffRequestAcknowledge,
   TimeOffRequestCreate, TimeOffRequestDates, TimeOffRequestRetrieve,
   TimeOffRequestUpdate
 } from 'src/types'
@@ -12,6 +12,7 @@ import {
 export const useTimeOffStore = defineStore('timeoff', {
   state: () => ({
     myTimeOffRequests: [] as Array<TimeOffRequestRetrieve>,
+    requestTypes: [] as Array<RequestType>,
     currentTimeOffRequest: {} as TimeOffRequestRetrieve,
     teamTimeOffRequests: [] as Array<TimeOffRequestRetrieve>,
     managedTimeOffRequests: [] as Array<TimeOffRequestRetrieve>,
@@ -112,6 +113,18 @@ export const useTimeOffStore = defineStore('timeoff', {
             handlePromiseError(
               reject, 'Error getting current time off request', e
             )
+          })
+      })
+    },
+    getRequestTypes(): Promise<RequestType[]> {
+      return new Promise((resolve, reject) => {
+        axios({ url: `${ apiURL }api/v1/requesttype` })
+          .then(resp => {
+            this.requestTypes = resp.data.results
+            resolve(resp.data.results)
+          })
+          .catch(e => {
+            handlePromiseError(reject, 'Error getting request types', e)
           })
       })
     },

@@ -19,11 +19,13 @@ from timeoff.helpers import (
     send_employee_manager_acknowledged_timeoff_request_notification,
     send_manager_new_timeoff_request_notification
 )
-from timeoff.models import TimeOffRequest, TimeOffRequestTemporaryApprover
+from timeoff.models import (
+    RequestType, TimeOffRequest, TimeOffRequestTemporaryApprover
+)
 
 from timeoff.serializers import (
-    ConflictingResponsibilitiesSerializer, TimeOffRequestPrivateSerializer,
-    TimeOffRequestPublicSerializer
+    ConflictingResponsibilitiesSerializer, RequestTypeSerializer,
+    TimeOffRequestPrivateSerializer, TimeOffRequestPublicSerializer
 )
 
 
@@ -114,13 +116,15 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
             end_date = request.data['dates'].replace('/', '-')
         start_time = request.data.get('startTime', None)
         end_time = request.data.get('endTime', None)
+        type = request.data.get('type', None)
+        type_pk = type['pk'] if type is not None else None
         note = request.data['note']
         private_note = request.data['privateNote']
         employee = request.user.employee
         timeoffrequest = TimeOffRequest.objects.create(
-            start_date=start_date, end_date=end_date, note=note,
-            private_note=private_note, start_time=start_time, end_time=end_time,
-            employee=employee
+            start_date=start_date, end_date=end_date, type_id=type_pk,
+            note=note, private_note=private_note, start_time=start_time,
+            end_time=end_time, employee=employee
         )
         send_manager_new_timeoff_request_notification(timeoffrequest)
         serialized_timeoffrequest = TimeOffRequestPrivateSerializer(
@@ -137,6 +141,9 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
             end_date = request.data['dates'].replace('/', '-')
         tor.start_time = request.data.get('startTime', None)
         tor.end_time = request.data.get('endTime', None)
+        type = request.data.get('type', None)
+        type_pk = type['pk'] if type is not None else None
+        tor.type_id = type_pk
         tor.note = request.data['note']
         tor.private_note = request.data['privateNote']
         if start_date != str(tor.start_date) or end_date != str(tor.end_date):
@@ -233,3 +240,23 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
             responsibility_buddies, many=True, context={'request': request}
         )
         return Response(serializer.data)
+
+
+class RequestTypeViewSet(viewsets.ModelViewSet):
+    queryset = RequestType.objects.all()
+    serializer_class = RequestTypeSerializer
+    # permission_classes = [
+    #     IsAuthenticatedOrReadOnly
+    # ]
+
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_authenticated:
+            if user.is_superuser:
+                return super().get_queryset()
+            else:
+                return RequestType.objects.filter(
+                    organization=user.employee.organization
+                )
+        else:
+            return RequestType.objects.none()

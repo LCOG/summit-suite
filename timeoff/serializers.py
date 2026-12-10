@@ -1,7 +1,7 @@
 from datetime import date
 from rest_framework import serializers
 
-from timeoff.models import TimeOffRequest
+from timeoff.models import RequestType, TimeOffRequest
 from people.models import Employee
 from people.serializers import EmployeeSerializer
 
@@ -12,13 +12,15 @@ class TimeOffRequestSerializerBase(serializers.HyperlinkedModelSerializer):
     manager_pk = serializers.IntegerField(source='employee.manager.pk')
     conflicts = serializers.ListField(required=False)
     past = serializers.SerializerMethodField()
+    type = serializers.CharField(source='type.name', required=False)
  
     class Meta:
         model = TimeOffRequest
         fields = [
             'url', 'pk', 'employee_pk', 'employee_name', 'manager_pk',
-            'start_date', 'end_date', 'start_time', 'end_time', 'past', 'note',
-            'acknowledged', 'created_at', 'acknowledged_at', 'conflicts'
+            'start_date', 'end_date', 'start_time', 'end_time', 'past', 'type',
+            'note', 'acknowledged', 'created_at', 'acknowledged_at',
+            'conflicts'
         ]
 
     @staticmethod
@@ -35,14 +37,24 @@ class TimeOffRequestPublicSerializer(TimeOffRequestSerializerBase):
 
 
 class TimeOffRequestPrivateSerializer(TimeOffRequestSerializerBase):
+    # Same as base but add private_note
     class Meta:
         model = TimeOffRequest
         fields = [
             'url', 'pk', 'employee_pk', 'employee_name', 'manager_pk',
-            'start_date', 'end_date', 'start_time', 'end_time', 'past', 'note',
-            'private_note', 'acknowledged', 'created_at', 'acknowledged_at',
-            'conflicts'
+            'start_date', 'end_date', 'start_time', 'end_time', 'past', 'type',
+            'note', 'private_note', 'acknowledged', 'created_at',
+            'acknowledged_at', 'conflicts'
         ]
+
+
+class RequestTypeSerializer(serializers.HyperlinkedModelSerializer):
+
+    organization = serializers.CharField(source='organization.name')
+    
+    class Meta:
+        model = RequestType
+        fields = ['pk', 'name', 'organization'] 
 
 
 class ConflictingResponsibilitiesSerializer(EmployeeSerializer):

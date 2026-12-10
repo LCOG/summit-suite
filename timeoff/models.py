@@ -23,6 +23,8 @@ class TimeOffRequest(models.Model):
     end_time = models.TimeField(
         auto_now=False, auto_now_add=False, blank=True, null=True
     )
+    type = models.ForeignKey("timeoff.RequestType", on_delete=models.SET_NULL,
+                             blank=True, null=True)
     note = models.TextField(blank=True, null=True,
         help_text="Visible to team members")
     private_note = models.TextField(blank=True, null=True,
@@ -79,6 +81,19 @@ class TimeOffRequest(models.Model):
                     buddy.responsibility_names = [r.name for r in conflicting_responsibilities]
         
         return responsibility_buddies
+
+
+class RequestType(models.Model):
+    class Meta:
+        ordering = ['organization', 'name']
+
+    def __str__(self):
+        return self.name
+    
+    name = models.CharField(max_length=255)
+    organization = models.ForeignKey("mainsite.Organization",
+        related_name="request_types",
+        on_delete=models.CASCADE)
 
 
 class TimeOffRequestTemporaryApprover(models.Model):

@@ -835,6 +835,12 @@ export interface TeleworkSignatureRetrieve {
 // TimeOffRequest Structure from Django Rest Framework //
 /////////////////////////////////////////////////////////
 
+export interface RequestType {
+  pk: number
+  name: string
+  organization?: string
+}
+
 export interface TimeOffRequestRetrieve {
   url: Url
   pk: number
@@ -846,6 +852,7 @@ export interface TimeOffRequestRetrieve {
   start_time?: string
   end_time?: string
   past: boolean
+  type?: RequestType
   note: string
   private_note: string
   acknowledged: boolean
@@ -856,6 +863,7 @@ export type TimeOffRequestDates = {from: string; to: string} | string
 
 export interface TimeOffRequestCreate {
   dates: TimeOffRequestDates
+  type?: RequestType
   startTime?: string
   endTime?: string
   note: string
@@ -872,6 +880,7 @@ export interface TimeOffRequestUpdate {
   dates: TimeOffRequestDates
   startTime?: string
   endTime?: string
+  type?: RequestType
   note: string
   privateNote: string
 }
