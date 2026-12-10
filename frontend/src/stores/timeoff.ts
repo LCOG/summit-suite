@@ -166,7 +166,7 @@ export const useTimeOffStore = defineStore('timeoff', {
           })
       })
     },
-    acknowledgeTimeOffRequest(data: TimeOffRequestAcknowledge) {
+    approveTimeOffRequest(data: TimeOffRequestAcknowledge) {
       return new Promise((resolve, reject) => {
         axios({
           url: `${ apiURL }api/v1/timeoffrequest/${ data.pk }`,
@@ -175,11 +175,11 @@ export const useTimeOffStore = defineStore('timeoff', {
         })
           .then(() => {
             this.getMyTimeOffRequests()
-            resolve('Successfully acknowledged time off request')
+            resolve('Successfully approved time off request')
           })
           .catch(e => {
             handlePromiseError(
-              reject, 'Error acknowledging time off request', e
+              reject, 'Error approving time off request', e
             )
           })
       })

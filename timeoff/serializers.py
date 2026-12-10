@@ -19,7 +19,7 @@ class TimeOffRequestSerializerBase(serializers.HyperlinkedModelSerializer):
         fields = [
             'url', 'pk', 'employee_pk', 'employee_name', 'manager_pk',
             'start_date', 'end_date', 'start_time', 'end_time', 'past', 'type',
-            'note', 'acknowledged', 'created_at', 'acknowledged_at',
+            'note', 'approved', 'created_at', 'approved_at',
             'conflicts'
         ]
 
@@ -43,8 +43,8 @@ class TimeOffRequestPrivateSerializer(TimeOffRequestSerializerBase):
         fields = [
             'url', 'pk', 'employee_pk', 'employee_name', 'manager_pk',
             'start_date', 'end_date', 'start_time', 'end_time', 'past', 'type',
-            'note', 'private_note', 'acknowledged', 'created_at',
-            'acknowledged_at', 'conflicts'
+            'note', 'private_note', 'approved', 'created_at',
+            'approved_at', 'conflicts'
         ]
 
 

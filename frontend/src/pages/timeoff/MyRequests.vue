@@ -7,7 +7,7 @@
       :pagination="tablePagination"
       row-key="pk"
     >
-      <template v-slot:header-cell-acknowledged="props">
+      <template v-slot:header-cell-approved="props">
         <q-th :props="props">
           <div v-if="$q.screen.gt.xs">{{ props.col.label }}</div>
           <div v-if="$q.screen.lt.sm"><q-icon name="thumb_up" size="1.5em" /></div>
@@ -25,22 +25,22 @@
           <span v-if="props.row.note && props.row.private_note"><span class="text-bold">Public:</span> {{ props.row.note }} / <span class="text-bold">Private:</span> {{ props.row.private_note }}</span>
         </q-td>
       </template>
-      <template v-slot:body-cell-acknowledged="props">
+      <template v-slot:body-cell-approved="props">
         <q-td :props="props">
           <div v-if="props.row.conflicts.length != 0">
             <q-icon color="orange" name="warning" size="md">
               <q-tooltip content-style="font-size: 16px">
-                <div v-if="props.row.acknowledged==null" class="q-mb-sm row items-center">
-                  <q-icon v-if="props.row.acknowledged==null" color="orange" name="help" size="lg" class="q-mr-sm" />
+                <div v-if="props.row.approved==null" class="q-mb-sm row items-center">
+                  <q-icon v-if="props.row.approved==null" color="orange" name="help" size="lg" class="q-mr-sm" />
                   <div>Your manager has not responded to this request.</div>
                 </div>
-                <div v-if="props.row.acknowledged==false" class="q-mb-sm row items-center">
-                  <q-icon v-if="props.row.acknowledged==false" color="red" name="cancel" size="lg" class="q-mr-sm" />
+                <div v-if="props.row.approved==false" class="q-mb-sm row items-center">
+                  <q-icon v-if="props.row.approved==false" color="red" name="cancel" size="lg" class="q-mr-sm" />
                   <div>Your manager has indicated an issue with this request.</div>
                 </div>
-                <div v-if="props.row.acknowledged && props.row.acknowledged==true" class="q-mb-sm row items-center">
-                  <q-icon v-if="props.row.acknowledged && props.row.acknowledged==true" color="green" name="check_circle" size="lg" class="q-mr-sm" />
-                  <div>Your manager has acknowledged this request.</div>
+                <div v-if="props.row.approved && props.row.approved==true" class="q-mb-sm row items-center">
+                  <q-icon v-if="props.row.approved && props.row.approved==true" color="green" name="check_circle" size="lg" class="q-mr-sm" />
+                  <div>Your manager has approved this request.</div>
                 </div>
                 <div>One or more team members with shared responsibilities will also be unavailable:</div>
                 <ul>
@@ -52,19 +52,19 @@
             </q-icon>
           </div>
           <div v-else>
-            <q-icon v-if="props.row.acknowledged==null" color="orange" name="help" size="lg">
+            <q-icon v-if="props.row.approved==null" color="orange" name="help" size="lg">
               <q-tooltip content-style="font-size: 16px">
                 Your manager has not responded to this request.
               </q-tooltip>
             </q-icon>
-            <q-icon v-if="props.row.acknowledged==false" color="red" name="cancel" size="lg">
+            <q-icon v-if="props.row.approved==false" color="red" name="cancel" size="lg">
               <q-tooltip content-style="font-size: 16px">
                 Your manager has indicated an issue with this request.
               </q-tooltip>
             </q-icon>
-            <q-icon v-if="props.row.acknowledged && props.row.acknowledged==true" color="green" name="check_circle" size="lg">
+            <q-icon v-if="props.row.approved && props.row.approved==true" color="green" name="check_circle" size="lg">
               <q-tooltip content-style="font-size: 16px">
-                Your manager has acknowledged this request.
+                Your manager has approved this request.
               </q-tooltip>
             </q-icon>
           </div>
@@ -140,7 +140,7 @@ interface QuasarTimeOffRequestTableRowClickActionProps {
 const columns: QTableProps['columns'] = [
   { name: 'dates', label: 'Dates', field: 'start_date', sortable: true, align: 'center' },
   { name: 'notes', label: 'Note', field: 'notes', align: 'center', classes: 'table-note' },
-  { name: 'acknowledged', label: 'Acknowledged', field: 'approved', align: 'center' },
+  { name: 'approved', label: 'Acknowledged', field: 'approved', align: 'center' },
   { name: 'actions', label: 'Actions', field: null }
 ]
 

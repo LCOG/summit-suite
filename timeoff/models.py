@@ -29,9 +29,9 @@ class TimeOffRequest(models.Model):
         help_text="Visible to team members")
     private_note = models.TextField(blank=True, null=True,
         help_text="Visible only to manager")
-    acknowledged = models.BooleanField(null=True)
+    approved = models.BooleanField(null=True)
     created_at = models.DateTimeField(auto_now_add=True)
-    acknowledged_at = models.DateTimeField(blank=True, null=True)
+    approved_at = models.DateTimeField(blank=True, null=True)
 
     # TODO: Duplicated in TimeOffRequestViewSet action conflicting_responsibilities. Use a generic helper function to handle both?
     # TODO: Cached property? When/how to break cache?

@@ -30,22 +30,22 @@
           </span>
         </q-td>
       </template>
-      <template v-slot:body-cell-acknowledge="props">
-        <q-td key="acknowledge" :props="props" class="row justify-center items-center">
+      <template v-slot:body-cell-approve="props">
+        <q-td key="approve" :props="props" class="row justify-center items-center">
           <q-btn
             dense round color="red" icon="close"
-            :outline="props.row.acknowledged == null ||
-              props.row.acknowledged == true"
-            :disable="!canAcknowledge || props.row.acknowledged == false"
+            :outline="props.row.approved == null ||
+              props.row.approved == true"
+            :disable="!canAcknowledge || props.row.approved == false"
             class="q-mr-sm"
-            @click="acknowledgeRequest(props.row.pk, false)"
+            @click="approveRequest(props.row.pk, false)"
           />
           <q-btn
             dense round color="green" icon="check"
-            :outline="props.row.acknowledged == null ||
-              props.row.acknowledged == false"
-            :disable="!canAcknowledge || props.row.acknowledged == true"
-            @click="acknowledgeRequest(props.row.pk, true)"
+            :outline="props.row.approved == null ||
+              props.row.approved == false"
+            :disable="!canAcknowledge || props.row.approved == true"
+            @click="approveRequest(props.row.pk, true)"
           />
           <div v-if="props.row.conflicts.length != 0" class="q-ml-sm">
             <q-icon color="orange" name="warning" size="md">
@@ -104,7 +104,7 @@
                     </span>
                   </div>
                   <div
-                    v-else-if="col.name != 'acknowledge'"
+                    v-else-if="col.name != 'approve'"
                     class="q-table__grid-item-value"
                   >
                     {{ col.value }}
@@ -112,20 +112,20 @@
                   <div class="q-table__grid-item-value row q-gutter-sm" v-else>
                     <q-btn
                       dense round color="red" icon="close"
-                      :outline="props.row.acknowledged == null ||
-                        props.row.acknowledged == true"
+                      :outline="props.row.approved == null ||
+                        props.row.approved == true"
                       :disable="!canAcknowledge ||
-                        props.row.acknowledged == false"
+                        props.row.approved == false"
                       class="q-mr-sm"
-                      @click="acknowledgeRequest(props.row.pk, false)"
+                      @click="approveRequest(props.row.pk, false)"
                     />
                     <q-btn
                       dense round color="green" icon="check"
-                      :outline="props.row.acknowledged == null ||
-                        props.row.acknowledged == false"
+                      :outline="props.row.approved == null ||
+                        props.row.approved == false"
                       :disable="!canAcknowledge ||
-                        props.row.acknowledged == true"
-                      @click="acknowledgeRequest(props.row.pk, true)"
+                        props.row.approved == true"
+                      @click="approveRequest(props.row.pk, true)"
                     />
                     <div v-if="props.row.conflicts.length != 0" class="q-ml-sm">
                       <q-icon color="orange" name="warning" size="md">
@@ -194,7 +194,7 @@ const columns: QTableProps['columns'] = [
   },
   { name: 'notes', label: 'Notes', field: 'notes', align: 'center' },
   {
-    name: 'acknowledge', label: 'Acknowledge?', field: 'acknowledged',
+    name: 'approve', label: 'Approve?', field: 'approved',
     align: 'center'
   },
 ]
@@ -249,18 +249,18 @@ function retrieveManagedTimeOffRequests(): void {
     })
 }
 
-function acknowledgeRequest(pk: number, acknowledged: boolean): void {
+function approveRequest(pk: number, approved: boolean): void {
   canAcknowledge.value = false
   setTimeout(() => {
     canAcknowledge.value = true
   }, 1500)
-  timeOffStore.acknowledgeTimeOffRequest({pk, acknowledged})
+  timeOffStore.approveTimeOffRequest({pk, approved})
     .then(() => {
       // TODO: Get just the one we changed, not all of them
       retrieveManagedTimeOffRequests()
     })
     .catch(e => {
-      console.error('Error acknowledging time off request', e)
+      console.error('Error approving time off request', e)
     })
 }
 

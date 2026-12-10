@@ -134,7 +134,7 @@ function formIsFilled(): boolean {
 }
 
 // TODO: Do a valuesAreChanged thing like with ReviewNoteDetail so we aren't
-// always resetting acknowledgements unnecessarily
+// always resetting approvals unnecessarily
 
 function conflictingResponsibilities():
   Array<EmployeeConflictingResponsibilities>

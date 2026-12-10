@@ -17,7 +17,7 @@ class TimeOffRequestAdminForm(ModelForm):
 
 @admin.register(TimeOffRequest)
 class TimeOffRequestAdmin(admin.ModelAdmin):
-    list_display = ("pk", "employee", "start_date", "end_date", "acknowledged",
+    list_display = ("pk", "employee", "start_date", "end_date", "approved",
         "created_at")
     form = TimeOffRequestAdminForm
 

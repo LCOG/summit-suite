@@ -118,9 +118,6 @@ const timeOffStore = useTimeOffStore()
 
 const newRequestMessages = [
   'Good for you! You deserve a break.',
-  'Rest does not need to be earned, and we\'re glad you\'re taking it.',
-  'Ditch the grind. Relax!',
-  'You need rest. You deserve rest.',
   'Your team appreciates you! Come back refreshed.',
 ]
 

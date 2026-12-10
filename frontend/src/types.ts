@@ -855,7 +855,7 @@ export interface TimeOffRequestRetrieve {
   type?: RequestType
   note: string
   private_note: string
-  acknowledged: boolean
+  approved: boolean
   conflicts?: JSON
 }
 
@@ -872,7 +872,7 @@ export interface TimeOffRequestCreate {
 
 export interface TimeOffRequestAcknowledge {
   pk: number
-  acknowledged: boolean
+  approved: boolean
 }
 
 export interface TimeOffRequestUpdate {
@@ -886,7 +886,7 @@ export interface TimeOffRequestUpdate {
 }
 
 export interface TimeOffRequestUpdatePartial {
-  acknowledged: boolean
+  approved: boolean
 }
 
 export interface EmployeeConflictingResponsibilities {
