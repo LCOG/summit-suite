@@ -65,7 +65,8 @@
       </div>
     </div>
     <div class="text-bold q-my-sm">
-      Total Requested: {{ totalHours(dates, startTime, endTime) }} hours
+      Total Requested: {{ totalHours(dates, startTime, endTime) }} hours. Note
+      you must have sufficient leave.
     </div>
     <q-select
       outlined
