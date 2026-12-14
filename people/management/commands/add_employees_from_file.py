@@ -132,7 +132,7 @@ class Command(BaseCommand):
                 unit_or_program = UnitOrProgram.objects.get(name='Administration')
             elif department in ['ADRC']:
                 unit_or_program = UnitOrProgram.objects.get(name='ADRC')
-            elif department in ['APS1', 'APS2', 'APS3', 'APS4']:
+            elif department in ['APS1', 'APS2', 'APS3', 'APS4', 'APS5']:
                 unit_or_program = UnitOrProgram.objects.get(name='APS')
             elif department in ['Case Management 1', 'Case Management 2', 'Case Management 3', 'Case Management 4', 'Case Management 5', 'Case Management 6', 'Case Management 7']:
                 unit_or_program = UnitOrProgram.objects.get(name='Case Management')
