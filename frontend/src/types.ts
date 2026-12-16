@@ -852,7 +852,8 @@ export interface TimeOffRequestRetrieve {
   start_time?: string
   end_time?: string
   past: boolean
-  type?: RequestType
+  type_pk?: number
+  type_name?: string
   note: string
   private_note: string
   approved: boolean

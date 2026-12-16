@@ -170,7 +170,9 @@ function retrieveRequest(): void {
       showTimes.value = !!(tor.start_time || tor.end_time)
       startTime.value = tor.start_time ?? '08:00'
       endTime.value = tor.end_time ?? '17:00'
-      requestType.value = tor.type ?? undefined
+      requestType.value = requestTypes.value.filter((r: RequestType) => {
+        return r.pk == tor.type_pk
+      })[0]
       note.value = tor.note
       privateNote.value = tor.private_note
       dateChanged()

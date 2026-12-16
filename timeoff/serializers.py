@@ -12,15 +12,16 @@ class TimeOffRequestSerializerBase(serializers.HyperlinkedModelSerializer):
     manager_pk = serializers.IntegerField(source='employee.manager.pk')
     conflicts = serializers.ListField(required=False)
     past = serializers.SerializerMethodField()
-    type = serializers.CharField(source='type.name', required=False)
+    type_pk = serializers.IntegerField(source='type.pk', required=False)
+    type_name = serializers.CharField(source='type.name', required=False)
  
     class Meta:
         model = TimeOffRequest
         fields = [
             'url', 'pk', 'employee_pk', 'employee_name', 'manager_pk',
-            'start_date', 'end_date', 'start_time', 'end_time', 'past', 'type',
-            'note', 'approved', 'created_at', 'approved_at',
-            'conflicts'
+            'start_date', 'end_date', 'start_time', 'end_time', 'past',
+            'type_pk', 'type_name', 'note', 'approved', 'created_at',
+            'approved_at', 'conflicts'
         ]
 
     @staticmethod
@@ -42,9 +43,9 @@ class TimeOffRequestPrivateSerializer(TimeOffRequestSerializerBase):
         model = TimeOffRequest
         fields = [
             'url', 'pk', 'employee_pk', 'employee_name', 'manager_pk',
-            'start_date', 'end_date', 'start_time', 'end_time', 'past', 'type',
-            'note', 'private_note', 'approved', 'created_at',
-            'approved_at', 'conflicts'
+            'start_date', 'end_date', 'start_time', 'end_time', 'past',
+            'type_pk', 'type_name', 'note', 'private_note', 'approved',
+            'created_at', 'approved_at', 'conflicts'
         ]
 
 
