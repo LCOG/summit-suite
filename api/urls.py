@@ -30,7 +30,7 @@ from purchases.api_views import (
 from responsibilities.api_views import (
     ResponsibilityViewSet, TagViewSet as ResponsibilityTagViewSet
 )
-from timeoff.api_views import TimeOffRequestViewSet
+from timeoff.api_views import RequestTypeViewSet, TimeOffRequestViewSet
 from workflows.api_views import (
     EmployeeTransitionViewSet, ProcessInstanceViewSet, ProcessViewSet,
     RoleViewSet, StepChoiceViewSet, StepInstanceViewSet, StepViewSet,
@@ -59,23 +59,40 @@ router.register('v1/groups', GroupViewSet)
 router.register('v1/employee', EmployeeViewSet)
 router.register('v1/jobtitle', JobTitleViewSet)
 router.register('v1/unit', UnitViewSet)
-# Responsibilities
+# Delegate
 router.register('v1/responsibilities', ResponsibilityViewSet)
 router.register('v1/responsibilitytags', ResponsibilityTagViewSet)
-# Desk Reservation
-router.register('v1/desk', DeskViewSet)
-router.register('v1/deskreservation', DeskReservationViewSet)
-# Expenses
+# Expense
 router.register('v1/expense-gl', ExpenseGLViewSet)
 router.register('v1/expense', ExpenseViewSet)
 router.register('v1/expense-month', ExpenseMonthViewSet)
 router.register('v1/expense-month-lock', ExpenseMonthLockViewSet)
 router.register('v1/expense-statement', ExpenseStatementViewSet)
-# Performance Reviews
+# Flow
+router.register('v1/process', ProcessViewSet)
+router.register('v1/processinstance', ProcessInstanceViewSet)
+router.register('v1/role', RoleViewSet)
+router.register('v1/step', StepViewSet)
+router.register('v1/stepchoice', StepChoiceViewSet)
+router.register('v1/stepinstance', StepInstanceViewSet)
+router.register('v1/workflow', WorkflowViewSet)
+router.register('v1/workflowinstance', WorkflowInstanceViewSet)
+router.register('v1/workflowoptions', WorkflowOptionsViewSet)
+router.register('v1/employeetransition', EmployeeTransitionViewSet)
+router.register('v1/transitionchange', TransitionChangeViewSet)
+# Meals on Wheels
+router.register('v1/mealstop', MealStopViewSet)
+# Reserve
+router.register('v1/desk', DeskViewSet)
+router.register('v1/deskreservation', DeskReservationViewSet)
+# Review
 router.register('v1/review', PerformanceReviewViewSet)
 router.register('v1/signature', SignatureViewSet, basename='signature')
 router.register('v1/reviewnote', ReviewNoteViewSet)
-# Phishing
+# Schedule
+router.register('v1/timeoffrequest', TimeOffRequestViewSet)
+router.register('v1/requesttype', RequestTypeViewSet)
+# Security
 router.register('v1/phishreport', PhishReportViewSet, basename='phishreport')
 router.register('v1/phishtask', PhishTaskViewSet, basename='phishtask')
 router.register(
@@ -99,6 +116,9 @@ router.register(
 router.register(
     'v1/phish-data', PhishDataViewSet, basename='phish-data'
 )
+# Security Messages
+router.register('v1/securitymessage', SecurityMessageViewSet)
+router.register('v1/viewedsecuritymessage', ViewedSecurityMessageViewSet)
 # Telework
 router.register(
     'v1/telework-fileupload', TeleworkApplicationFileUploadViewSet,
@@ -106,25 +126,6 @@ router.register(
 )
 router.register('v1/teleworkapplication', TeleworkApplicationViewSet)
 router.register('v1/teleworksignature', TeleworkSignatureViewSet)
-# Security Messages
-router.register('v1/securitymessage', SecurityMessageViewSet)
-router.register('v1/viewedsecuritymessage', ViewedSecurityMessageViewSet)
-# Time Off
-router.register('v1/timeoffrequest', TimeOffRequestViewSet)
-# Workflow
-router.register('v1/process', ProcessViewSet)
-router.register('v1/processinstance', ProcessInstanceViewSet)
-router.register('v1/role', RoleViewSet)
-router.register('v1/step', StepViewSet)
-router.register('v1/stepchoice', StepChoiceViewSet)
-router.register('v1/stepinstance', StepInstanceViewSet)
-router.register('v1/workflow', WorkflowViewSet)
-router.register('v1/workflowinstance', WorkflowInstanceViewSet)
-router.register('v1/workflowoptions', WorkflowOptionsViewSet)
-router.register('v1/employeetransition', EmployeeTransitionViewSet)
-router.register('v1/transitionchange', TransitionChangeViewSet)
-# Meals on Wheels
-router.register('v1/mealstop', MealStopViewSet)
 # Utilities
 router.register('v1/log-error', LogErrorView, basename='log-error')
 router.register('v1/fileupload', FileUploadViewSet, basename='fileupload')

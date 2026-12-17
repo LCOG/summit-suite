@@ -3,8 +3,8 @@ import { defineStore } from 'pinia'
 
 import { apiURL, handlePromiseError } from 'src/stores/index'
 import { useUserStore } from 'src/stores/user'
-import { 
-  EmployeeConflictingResponsibilities, TimeOffRequestAcknowledge,
+import {
+  EmployeeConflictingResponsibilities, RequestType, TimeOffRequestAcknowledge,
   TimeOffRequestCreate, TimeOffRequestDates, TimeOffRequestRetrieve,
   TimeOffRequestUpdate
 } from 'src/types'
@@ -12,6 +12,7 @@ import {
 export const useTimeOffStore = defineStore('timeoff', {
   state: () => ({
     myTimeOffRequests: [] as Array<TimeOffRequestRetrieve>,
+    requestTypes: [] as Array<RequestType>,
     currentTimeOffRequest: {} as TimeOffRequestRetrieve,
     teamTimeOffRequests: [] as Array<TimeOffRequestRetrieve>,
     managedTimeOffRequests: [] as Array<TimeOffRequestRetrieve>,
@@ -115,6 +116,18 @@ export const useTimeOffStore = defineStore('timeoff', {
           })
       })
     },
+    getRequestTypes(): Promise<RequestType[]> {
+      return new Promise((resolve, reject) => {
+        axios({ url: `${ apiURL }api/v1/requesttype` })
+          .then(resp => {
+            this.requestTypes = resp.data.results
+            resolve(resp.data.results)
+          })
+          .catch(e => {
+            handlePromiseError(reject, 'Error getting request types', e)
+          })
+      })
+    },
     createTimeOffRequest(timeOffRequest: TimeOffRequestCreate) {
       return new Promise((resolve, reject) => {
         axios({
@@ -153,7 +166,7 @@ export const useTimeOffStore = defineStore('timeoff', {
           })
       })
     },
-    acknowledgeTimeOffRequest(data: TimeOffRequestAcknowledge) {
+    approveTimeOffRequest(data: TimeOffRequestAcknowledge) {
       return new Promise((resolve, reject) => {
         axios({
           url: `${ apiURL }api/v1/timeoffrequest/${ data.pk }`,
@@ -162,11 +175,11 @@ export const useTimeOffStore = defineStore('timeoff', {
         })
           .then(() => {
             this.getMyTimeOffRequests()
-            resolve('Successfully acknowledged time off request')
+            resolve('Successfully approved time off request')
           })
           .catch(e => {
             handlePromiseError(
-              reject, 'Error acknowledging time off request', e
+              reject, 'Error approving time off request', e
             )
           })
       })

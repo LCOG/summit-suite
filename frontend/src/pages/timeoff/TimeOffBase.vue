@@ -7,9 +7,9 @@
         <q-btn :to="{ name: 'timeoff-calendar' }" unelevated rounded color="primary" icon="list" label="Calendar" />
         <q-btn :to="{ name: 'timeoff-my-requests' }" unelevated rounded color="primary" icon="calendar_today" :label="$q.screen.xs ? 'Requests' : 'My Requests'" />
         <q-btn v-if="isManager()" :to="{ name: 'timeoff-manage-requests' }" unelevated rounded color="primary" icon="book" :label="$q.screen.xs ? 'Manage' : 'Manage Requests'">
-          <q-badge v-if="numUnacknowledgedManagedTimeOffRequests()" rounded color="red" floating>{{ numUnacknowledgedManagedTimeOffRequests() }}</q-badge>
+          <q-badge v-if="numUnapprovedManagedTimeOffRequests()" rounded color="red" floating>{{ numUnapprovedManagedTimeOffRequests() }}</q-badge>
         </q-btn>
-      </q-btn-group>  
+      </q-btn-group>
     </div>
     <router-view :key="$route.path" />
   </q-page>
@@ -35,10 +35,10 @@ function managedTimeOffRequests() {
   return timeOffStore.managedTimeOffRequests
 }
 
-function numUnacknowledgedManagedTimeOffRequests(): number {
+function numUnapprovedManagedTimeOffRequests(): number {
   const tors = managedTimeOffRequests()
   if (tors) {
-    return tors.filter(tor => tor.acknowledged == null).length
+    return tors.filter(tor => tor.approved == null).length
   } else {
     return 0
   }

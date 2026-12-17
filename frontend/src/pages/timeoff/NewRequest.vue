@@ -64,6 +64,20 @@
         </div>
       </div>
     </div>
+    <div class="text-bold q-my-sm">
+      Total Requested: {{ totalHours(dates, startTime, endTime) }} hours. Note
+      you must have sufficient leave.
+    </div>
+    <q-select
+      outlined
+      v-model="requestType"
+      :options="requestTypes"
+      option-value="pk"
+      option-label="name"
+      label="Request Type"
+      class="q-my-sm"
+      style="max-width: 300px;"
+    />
     <q-input
       v-model="note"
       label="Public Note (visible to team members)"
@@ -86,14 +100,17 @@
 
 <script setup lang="ts">
 
-import { ref, Ref } from 'vue'
+import { onMounted, ref, Ref } from 'vue'
+
 import { useRouter } from 'vue-router'
 
 import { useQuasar } from 'quasar'
-import {
-  EmployeeConflictingResponsibilities, TimeOffRequestCreate, TimeOffRequestDates
-} from 'src/types'
 import { useTimeOffStore } from 'src/stores/timeoff'
+import {
+  EmployeeConflictingResponsibilities, RequestType, TimeOffRequestCreate,
+  TimeOffRequestDates
+} from 'src/types'
+import { totalHours } from 'src/utils'
 
 const quasar = useQuasar()
 const router = useRouter()
@@ -101,9 +118,6 @@ const timeOffStore = useTimeOffStore()
 
 const newRequestMessages = [
   'Good for you! You deserve a break.',
-  'Rest does not need to be earned, and we\'re glad you\'re taking it.',
-  'Ditch the grind. Relax!',
-  'You need rest. You deserve rest.',
   'Your team appreciates you! Come back refreshed.',
 ]
 
@@ -112,6 +126,8 @@ let dates: Ref<TimeOffRequestDates> = ref({'from': '', 'to': ''})
 let showTimes = ref(false)
 let startTime = ref('08:00')
 let endTime = ref('17:00')
+let requestTypes: Ref<Array<RequestType>> = ref([])
+let requestType = ref<RequestType | undefined>(undefined)
 let note = ref('')
 let privateNote = ref('')
 
@@ -153,7 +169,8 @@ function createTimeOffRequest(): void {
     return
   }
   let request: TimeOffRequestCreate = {
-    dates: dates.value, note: note.value, privateNote: privateNote.value
+    dates: dates.value, type: requestType.value, note: note.value,
+    privateNote: privateNote.value
   }
   if (showTimes.value) {
     request.startTime = startTime.value
@@ -177,5 +194,23 @@ function createTimeOffRequest(): void {
       console.error('Error creating time off request:', e)
     })
 }
+
+function retrieveRequestTypes(): void {
+  if (timeOffStore.requestTypes.length) {
+    requestTypes.value = timeOffStore.requestTypes
+  } else {
+    timeOffStore.getRequestTypes()
+      .then(types => {
+        requestTypes.value = types
+      })
+      .catch(e => {
+        console.error('Error retrieving request types:', e)
+      })
+  }
+}
+
+onMounted(() => {
+  retrieveRequestTypes()
+})
 
 </script>

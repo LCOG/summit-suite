@@ -16,12 +16,12 @@ def send_manager_new_timeoff_request_notification(tor):
     if tor.start_date == tor.end_date:
         message = (
             f'{tor.employee.name} has requested time off on {tor.start_date}. '
-            f'View and acknowledge here: {url}'
+            f'View and approve here: {url}'
         )
     else:
         message = (
             f'{tor.employee.name} has requested time off from {tor.start_date}'
-            f' to {tor.end_date}. View and acknowledge here: {url}'
+            f' to {tor.end_date}. View and approve here: {url}'
         )
     emails = [tor.employee.manager.user.email]
 
@@ -44,7 +44,7 @@ def send_manager_new_timeoff_request_notification(tor):
     )
 
 
-def send_employee_manager_acknowledged_timeoff_request_notification(
+def send_employee_manager_approved_timeoff_request_notification(
     tor, manager=None
 ):
     """
@@ -65,9 +65,9 @@ def send_employee_manager_acknowledged_timeoff_request_notification(
     else:
         dates_str = f'from {tor.start_date} to {tor.end_date}'
     
-    if tor.acknowledged:
+    if tor.approved:
         message = (
-            f'{manager_name} has acknowledged your time off {dates_str}. View '
+            f'{manager_name} has approved your time off {dates_str}. View '
             f'here: {url}'
         )
     else:

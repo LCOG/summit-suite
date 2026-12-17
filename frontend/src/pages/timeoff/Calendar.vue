@@ -21,19 +21,19 @@
       <ul>
         <div v-for="request of day.requests" :key="request.pk">
           <q-icon
-            v-if="request.acknowledged==null"
+            v-if="request.approved==null"
             color="orange"
             name="help"
             size="sm"
           />
           <q-icon
-            v-if="request.acknowledged==false"
+            v-if="request.approved==false"
             color="red"
             name="cancel"
             size="sm"
           />
           <q-icon
-            v-if="request.acknowledged && request.acknowledged==true"
+            v-if="request.approved && request.approved==true"
             color="green"
             name="check_circle"
             size="sm"

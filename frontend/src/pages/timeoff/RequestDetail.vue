@@ -64,6 +64,20 @@
         </div>
       </div>
     </div>
+    <div class="text-bold q-mt-sm">
+      Total Requested: {{ totalHours(dates, startTime, endTime) }} hours. Note
+      you must have sufficient leave.
+    </div>
+    <q-select
+      outlined
+      v-model="requestType"
+      :options="requestTypes"
+      option-value="pk"
+      option-label="name"
+      label="Request Type"
+      class="q-my-sm"
+      style="max-width: 300px;"
+    />
     <q-input
       v-model="note"
       label="Public Note (visible to team members)"
@@ -91,10 +105,11 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { getRoutePk } from 'src/utils'
 import {
-  EmployeeConflictingResponsibilities, TimeOffRequestDates,
+  EmployeeConflictingResponsibilities, RequestType, TimeOffRequestDates,
   TimeOffRequestUpdate
 } from 'src/types'
 import { useTimeOffStore } from 'src/stores/timeoff'
+import { totalHours } from 'src/utils'
 
 const route = useRoute()
 const router = useRouter()
@@ -105,6 +120,8 @@ let dates: Ref<TimeOffRequestDates> = ref({'from': '', 'to': ''})
 let showTimes = ref(false)
 let startTime = ref('08:00')
 let endTime = ref('17:00')
+let requestTypes: Ref<Array<RequestType>> = ref([])
+let requestType = ref<RequestType | undefined>(undefined)
 let note = ref('')
 let privateNote = ref('')
 
@@ -117,7 +134,7 @@ function formIsFilled(): boolean {
 }
 
 // TODO: Do a valuesAreChanged thing like with ReviewNoteDetail so we aren't
-// always resetting acknowledgements unnecessarily
+// always resetting approvals unnecessarily
 
 function conflictingResponsibilities():
   Array<EmployeeConflictingResponsibilities>
@@ -153,6 +170,9 @@ function retrieveRequest(): void {
       showTimes.value = !!(tor.start_time || tor.end_time)
       startTime.value = tor.start_time ?? '08:00'
       endTime.value = tor.end_time ?? '17:00'
+      requestType.value = requestTypes.value.filter((r: RequestType) => {
+        return r.pk == tor.type_pk
+      })[0]
       note.value = tor.note
       privateNote.value = tor.private_note
       dateChanged()
@@ -168,7 +188,8 @@ function updateTimeOffRequest(): void {
     return
   }
   let request: TimeOffRequestUpdate = {
-    pk: pk, dates: dates.value, note: note.value, privateNote: privateNote.value
+    pk: pk, dates: dates.value, type: requestType.value, note: note.value,
+    privateNote: privateNote.value
   }
   if (showTimes.value) {
     request.startTime = startTime.value
@@ -192,8 +213,23 @@ function updateTimeOffRequest(): void {
     })
 }
 
+function retrieveRequestTypes(): void {
+  if (timeOffStore.requestTypes.length) {
+    requestTypes.value = timeOffStore.requestTypes
+  } else {
+    timeOffStore.getRequestTypes()
+      .then(types => {
+        requestTypes.value = types
+      })
+      .catch(e => {
+        console.error('Error retrieving request types:', e)
+      })
+  }
+}
+
 onMounted(() => {
   retrieveRequest()
+  retrieveRequestTypes()
 })
 
 </script>
