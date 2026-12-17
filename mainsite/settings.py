@@ -60,7 +60,6 @@ else:
 
 INSTALLED_APPS = [
     'api',
-    'mainsite',
     'mainsite.apps.MainsiteConfig',
 
     'deskreservation',

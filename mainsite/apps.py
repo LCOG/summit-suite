@@ -5,7 +5,7 @@ from django.contrib.auth.validators import (
 )
 from django.core.validators import EmailValidator
 
- 
+
 class MainsiteConfig(AppConfig):
     name = "mainsite"
 
