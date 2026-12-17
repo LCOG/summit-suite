@@ -4,6 +4,21 @@
 
 export const releases = [
   {
+    version: '1.26.1',
+    date: new Date(2026, 11, 16),
+    changes: [
+      {
+        type: 'fix',
+        description: 'Fix bug where you could not update a time off request.'
+      },
+      {
+        type: 'fix',
+        description: 'Allow any valid email address in ' +
+          'django.contrib.auth.models.User.username field.'
+      }
+    ]
+  },
+  {
     version: '1.26.0',
     date: new Date(2026, 11, 8),
     changes: [
