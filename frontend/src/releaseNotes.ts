@@ -8,6 +8,14 @@ export const releases = [
     date: new Date(2026, 11, 16),
     changes: [
       {
+        type: 'new',
+        description: 'Display number of hours in a time off request.'
+      },
+      {
+        type: 'new',
+        description: 'Add time off request types.'
+      },
+      {
         type: 'fix',
         description: 'Fix bug where you could not update a time off request.'
       },
