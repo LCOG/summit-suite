@@ -268,8 +268,8 @@ class SimpleEmployeeSerializer(serializers.ModelSerializer):
         model = Employee
         fields = [
             'pk', 'name', 'legal_name', 'email', 'title', 'division',
-            'program', 'manager_name', 'manager_pk', 'is_expense_approver',
-            'is_executive_director'
+            'program', 'manager_name', 'manager_pk', 'is_manager',
+            'is_expense_approver', 'is_executive_director'
         ]
 
     email = serializers.CharField(source='user.email', default='')
@@ -282,11 +282,11 @@ class SimpleEmployeeSerializer(serializers.ModelSerializer):
     )
     manager_name = serializers.CharField(source='manager.name', default='')
     manager_pk = serializers.IntegerField(source='manager.pk', default=None)
-    is_expense_approver = serializers.SerializerMethodField()
+    is_manager = serializers.SerializerMethodField()
 
     @staticmethod
-    def get_is_expense_approver(employee):
-        return employee.is_expense_approver()
+    def get_is_manager(employee):
+        return employee.get_direct_reports().count() != 0
 
 
 class EmployeeEmailSerializer(serializers.ModelSerializer):

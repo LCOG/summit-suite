@@ -269,7 +269,7 @@ class EmployeeViewSet(viewsets.ModelViewSet):
         # serializer = SimpleEmployeeSerializer(employees, many=True)
         # return Response(serializer.data)
         user = request.user
-        if user and user.is_authenticated and user.employee:
+        if user and user.is_authenticated and hasattr(user, 'employee'):
             employees = Employee.active_objects.filter(
                 organization=user.employee.organization
             )

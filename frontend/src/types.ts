@@ -165,6 +165,7 @@ export interface SimpleEmployee {
   program?: string
   manager_name?: string
   manager_pk?: number
+  is_manager?: boolean
   is_expense_approver?: boolean
   is_executive_director?: boolean
 }
@@ -179,6 +180,7 @@ export interface SimpleEmployeeRetrieve {
   program: string
   manager_name: string
   manager_pk: number
+  is_manager: boolean
   is_expense_approver: boolean
   is_executive_director: boolean
 }

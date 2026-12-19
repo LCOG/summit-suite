@@ -1,5 +1,30 @@
 <template>
 <div>
+  <div class="q-gutter-md q-mt-md row items-center text-bold">
+    <div>Filter by:</div>
+      <EmployeeSelect
+        name="manager"
+        label="Manager"
+        :employee="manager"
+        :useLegalName="true"
+        v-on:input="manager=$event"
+        v-on:clear="manager=emptyEmployee"
+        :readOnly=false
+        :employeeFilterFn="
+          (employee: SimpleEmployeeRetrieve) => {
+            return employee.is_manager
+          }
+        "
+      />
+    <JobTitleSelect
+      label="Title"
+      :title="title"
+      v-on:input="title=$event"
+      v-on:clear="title=emptyTitle"
+      class="q-mr-md"
+      name="title"
+    />
+  </div>
   <div class="q-gutter-md q-mt-md">
     <q-btn @click="setThisWeek()">Today</q-btn>
     <q-btn-group>
@@ -84,11 +109,14 @@
 </template>
 
 <script setup lang="ts">
-
-import { onMounted, ref } from 'vue'
-import { TimeOffRequestRetrieve } from 'src/types'
+import EmployeeSelect from 'src/components/EmployeeSelect.vue'
+import JobTitleSelect from 'src/components/JobTitleSelect.vue'
+import { emptyEmployee, SimpleEmployee, SimpleEmployeeRetrieve, TimeOffRequestRetrieve } from 'src/types'
 import { useTimeOffStore } from 'src/stores/timeoff'
 import { readableTime } from 'src/filters'
+import { onMounted, ref, Ref } from 'vue'
+
+const emptyTitle = {name: '', pk: -1}
 
 type TimeOffCalendarData = Array<{
   date: Date, formattedDate: string, isToday: boolean,
@@ -99,6 +127,9 @@ const timeOffStore = useTimeOffStore()
 
 let thisWeekLoaded = ref(false)
 let allDatesLoaded = ref(false)
+
+let manager = ref(emptyEmployee) as Ref<SimpleEmployee>
+let title = ref(emptyTitle)
 
 let today = ref(new Date())
 let thisWeekMonday = ref(new Date())
