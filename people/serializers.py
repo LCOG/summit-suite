@@ -69,6 +69,12 @@ class EmployeeSerializer(serializers.HyperlinkedModelSerializer):
     division = serializers.CharField(
         source='unit_or_program.division.name', default=''
     )
+    unit_pk = serializers.IntegerField(
+        source='unit_or_program.pk', default=None
+    )
+    unit_name = serializers.CharField(
+        source='unit_or_program.name', default=''
+    )
     manager_name = serializers.CharField(source='manager.name', default='')
     manager_pk = serializers.IntegerField(source='manager.pk', default=None)
     organization = OrganizationSerializer(read_only=True)
@@ -99,10 +105,10 @@ class EmployeeSerializer(serializers.HyperlinkedModelSerializer):
         model = Employee
         fields = [
             'url', 'pk', 'name', 'legal_name', 'user', 'username', 'email',
-            'title', 'manager_name', 'manager_pk', 'division', 'organization',
-            'is_manager', 'has_manager', 'is_is_employee', 'is_hr_employee',
-            'is_sds_hiring_lead', 'is_fiscal_employee',
-            'is_eligible_for_telework_application',
+            'title', 'manager_name', 'manager_pk', 'division', 'unit_pk',
+            'unit_name', 'organization', 'is_manager', 'has_manager',
+            'is_is_employee', 'is_hr_employee', 'is_sds_hiring_lead',
+            'is_fiscal_employee', 'is_eligible_for_telework_application',
             'is_upper_manager', 'is_hr_manager', 'is_division_director',
             'is_executive_director', 'viewed_security_message', 'prs_can_view',
             'notes_can_view', 'telework_applications_can_view',

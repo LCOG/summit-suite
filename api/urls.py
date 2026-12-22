@@ -30,7 +30,9 @@ from purchases.api_views import (
 from responsibilities.api_views import (
     ResponsibilityViewSet, TagViewSet as ResponsibilityTagViewSet
 )
-from timeoff.api_views import RequestTypeViewSet, TimeOffRequestViewSet
+from timeoff.api_views import (
+    CalendarViewSet, RequestTypeViewSet, TimeOffRequestViewSet
+)
 from workflows.api_views import (
     EmployeeTransitionViewSet, ProcessInstanceViewSet, ProcessViewSet,
     RoleViewSet, StepChoiceViewSet, StepInstanceViewSet, StepViewSet,
@@ -90,6 +92,7 @@ router.register('v1/review', PerformanceReviewViewSet)
 router.register('v1/signature', SignatureViewSet, basename='signature')
 router.register('v1/reviewnote', ReviewNoteViewSet)
 # Schedule
+router.register('v1/calendar', CalendarViewSet, basename='calendar')
 router.register('v1/timeoffrequest', TimeOffRequestViewSet)
 router.register('v1/requesttype', RequestTypeViewSet)
 # Security

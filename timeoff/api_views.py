@@ -7,9 +7,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
-from django.contrib.auth.models import Group, User
 from django.db.models import Q
-from django.shortcuts import get_object_or_404
 
 from mainsite.helpers import is_true_string
 
@@ -27,6 +25,48 @@ from timeoff.serializers import (
     ConflictingResponsibilitiesSerializer, RequestTypeSerializer,
     TimeOffRequestPrivateSerializer, TimeOffRequestPublicSerializer
 )
+
+
+class CalendarViewSet(viewsets.ViewSet):
+    def get_queryset(self):
+        user = self.request.user
+        if user.is_authenticated:
+            if user.is_superuser:
+                return TimeOffRequest.objects.all()
+            else:
+                return TimeOffRequest.objects.filter(
+                    employee__organization=user.employee.organization
+                )
+        else:
+            return TimeOffRequest.objects.none()
+    
+    def list(self, request):
+        queryset = self.get_queryset()
+        start = request.GET.get('start', None)
+        end = request.GET.get('end', None)
+        unit_pk = request.GET.get('unit', None)
+        manager_pk = request.GET.get('manager', None)
+        title_pk = request.GET.get('title', None)
+        calendar = {'timeoff': []}
+        if start and end:
+            if unit_pk and unit_pk != '-1':
+                queryset = queryset.filter(
+                    employee__unit_or_program__pk=unit_pk
+                )
+            if manager_pk and manager_pk != '-1':
+                queryset = queryset.filter(employee__manager__pk=manager_pk)
+            if title_pk and title_pk != '-1':
+                queryset = queryset.filter(employee__job_title__pk=title_pk)
+            timeoff = queryset.filter(
+                start_date__gte=start, end_date__lte=end
+            )
+        else:
+            timeoff = queryset
+        tor_serializer = TimeOffRequestPublicSerializer(
+            timeoff, many=True, context={'request': request}
+        )
+        calendar['timeoff'] = tor_serializer.data
+        return Response(calendar)
 
 
 class TimeOffRequestViewSet(viewsets.ModelViewSet):

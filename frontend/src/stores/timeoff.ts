@@ -15,6 +15,7 @@ export const useTimeOffStore = defineStore('timeoff', {
     requestTypes: [] as Array<RequestType>,
     currentTimeOffRequest: {} as TimeOffRequestRetrieve,
     teamTimeOffRequests: [] as Array<TimeOffRequestRetrieve>,
+    calendar: {timeoff: [] as Array<TimeOffRequestRetrieve>},
     managedTimeOffRequests: [] as Array<TimeOffRequestRetrieve>,
     conflictingResponsibilities:
       [] as Array<EmployeeConflictingResponsibilities>
@@ -67,6 +68,48 @@ export const useTimeOffStore = defineStore('timeoff', {
             handlePromiseError(
               reject, 'Error getting team time off requests', e
             )
+          })
+      })
+    },
+    getCalendar({monday, unit, manager, title}: {
+      monday: Date | null, unit: number, manager: number, title: number
+    }) {
+      return new Promise((resolve, reject) => {
+        let params = ''
+        if (monday) {
+          const mondayDate = monday.toISOString().split('T')[0]
+          const fridayDate = new Date(monday.getTime() + 4*86400000)
+            .toISOString().split('T')[0]
+          params = `?start=${ mondayDate }&end=${ fridayDate }`
+        } else {
+          const today = new Date()
+          const oneYearAgo = new Date(
+            today.getFullYear() - 1, today.getMonth(), today.getDate()
+          )
+          const startParam = oneYearAgo.toISOString().split('T')[0]
+          const oneYearFromNow = new Date(
+            today.getFullYear() + 1, today.getMonth(), today.getDate()
+          )
+          const endParam = oneYearFromNow.toISOString().split('T')[0]
+          params = `?start=${ startParam }&end=${ endParam }`
+        }
+        if (unit !== -1) {
+          params += `&unit=${ unit }`
+        }
+        if (manager !== -1) {
+          params += `&manager=${ manager }`
+        }
+        if (title !== -1) {
+          params += `&title=${ title }`
+        }
+
+        axios({ url: `${ apiURL }api/v1/calendar${ params }` })
+          .then(resp => {
+            this.calendar = resp.data
+            resolve('Successfully got calendar')
+          })
+          .catch(e => {
+            handlePromiseError(reject, 'Error getting calendar', e)
           })
       })
     },

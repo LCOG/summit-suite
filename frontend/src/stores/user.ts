@@ -20,6 +20,8 @@ export const useUserStore = defineStore('user', {
       email: '',
       name: '',
       division: '',
+      unit_pk: -1,
+      unit_name: '',
       organization: null as OrganizationRetrieve | null | undefined,
       is_manager: false,
       has_manager: false,
@@ -93,6 +95,8 @@ export const useUserStore = defineStore('user', {
             this.profile.name = resp.data.name
             this.profile.organization = resp.data.organization
             this.profile.division = resp.data.division
+            this.profile.unit_pk = resp.data.unit_pk
+            this.profile.unit_name = resp.data.unit_name
             this.profile.is_manager = resp.data.is_manager
             this.profile.has_manager = resp.data.has_manager
             this.profile.is_is_employee = resp.data.is_is_employee

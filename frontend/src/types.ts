@@ -106,6 +106,8 @@ export interface EmployeeRetrieve {
   manager_name: string
   manager_pk: number
   division: string
+  unit_pk: number
+  unit_name: string
   organization?: OrganizationRetrieve | null
   is_manager: boolean
   has_manager: boolean

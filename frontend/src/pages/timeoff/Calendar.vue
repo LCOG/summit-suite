@@ -1,14 +1,24 @@
 <template>
 <div>
-  <div class="q-gutter-md q-mt-md row items-center text-bold">
+  <div class="q-gutter-md q-mt-md q-mr-md row items-center text-bold">
     <div>Filter by:</div>
+    <div class="col col-3">
+      <UnitSelect
+        label="Unit"
+        name="unit"
+        :unit="unit"
+        v-on:input="unit=$event; doRetrieveCalendar()"
+        v-on:clear="unit=emptyUnit; doRetrieveCalendar()"
+      />
+    </div>
+    <div class="col col-3">
       <EmployeeSelect
         name="manager"
         label="Manager"
         :employee="manager"
         :useLegalName="true"
-        v-on:input="manager=$event"
-        v-on:clear="manager=emptyEmployee"
+        v-on:input="manager=$event; doRetrieveCalendar()"
+        v-on:clear="manager=emptyEmployee; doRetrieveCalendar()"
         :readOnly=false
         :employeeFilterFn="
           (employee: SimpleEmployeeRetrieve) => {
@@ -16,14 +26,16 @@
           }
         "
       />
-    <JobTitleSelect
-      label="Title"
-      :title="title"
-      v-on:input="title=$event"
-      v-on:clear="title=emptyTitle"
-      class="q-mr-md"
-      name="title"
-    />
+    </div>
+    <div class="col col-3">
+      <JobTitleSelect
+        label="Title"
+        :title="title"
+        v-on:input="title=$event; doRetrieveCalendar()"
+        v-on:clear="title=emptyTitle; doRetrieveCalendar()"
+        name="title"
+      />
+    </div>
   </div>
   <div class="q-gutter-md q-mt-md">
     <q-btn @click="setThisWeek()">Today</q-btn>
@@ -41,7 +53,9 @@
   <div v-else class="q-mt-lg">
     <div v-for="day of teamTimeOff()" :key="day.formattedDate">
       <div class="text-h5">
-        <span>{{day.formattedDate}}</span><span v-if="day.isToday"> (Today)</span>
+        <span>
+          {{day.formattedDate}}</span><span v-if="day.isToday"> (Today)
+        </span>
       </div>
       <ul>
         <div v-for="request of day.requests" :key="request.pk">
@@ -72,8 +86,8 @@
             {{ request.employee_name }}
           </router-link>
           {{ timespan(request, day.date) }}
-          <q-icon
-            v-if="request.conflicts.length != 0"
+          <!-- <q-icon
+            v-if="request.conflicts"
             color="orange"
             name="warning"
             size="sm"
@@ -97,7 +111,7 @@
                 </li>
               </ul>
             </q-tooltip>
-          </q-icon>
+          </q-icon> -->
           <span v-if="request.note" class="text-italic">
             - {{ request.note }}
           </span>
@@ -111,11 +125,16 @@
 <script setup lang="ts">
 import EmployeeSelect from 'src/components/EmployeeSelect.vue'
 import JobTitleSelect from 'src/components/JobTitleSelect.vue'
-import { emptyEmployee, SimpleEmployee, SimpleEmployeeRetrieve, TimeOffRequestRetrieve } from 'src/types'
+import UnitSelect from 'src/components/UnitSelect.vue'
+import {
+  emptyEmployee, SimpleEmployee, SimpleEmployeeRetrieve, TimeOffRequestRetrieve
+} from 'src/types'
 import { useTimeOffStore } from 'src/stores/timeoff'
+import { useUserStore } from 'src/stores/user'
 import { readableTime } from 'src/filters'
 import { onMounted, ref, Ref } from 'vue'
 
+const emptyUnit = {name: '', pk: -1}
 const emptyTitle = {name: '', pk: -1}
 
 type TimeOffCalendarData = Array<{
@@ -124,10 +143,12 @@ type TimeOffCalendarData = Array<{
 }>
 
 const timeOffStore = useTimeOffStore()
+const userStore = useUserStore()
 
 let thisWeekLoaded = ref(false)
 let allDatesLoaded = ref(false)
 
+let unit = ref(emptyUnit)
 let manager = ref(emptyEmployee) as Ref<SimpleEmployee>
 let title = ref(emptyTitle)
 
@@ -156,7 +177,8 @@ function timespan(request: TimeOffRequestRetrieve, todayDate: Date): string {
   const todayDay = todayDate.setHours(0,0,0,0)
 
   if (startDay === endDay) {
-    return '(Out from ' + readableTime(startTime) + ' - ' + readableTime(endTime) + ')'
+    return '(Out from ' + readableTime(startTime) + ' - ' +
+      readableTime(endTime) + ')'
   }
   if (startDay < todayDay && todayDay < endDay) {
     return ''
@@ -171,7 +193,7 @@ function timespan(request: TimeOffRequestRetrieve, todayDate: Date): string {
 }
 
 function teamTimeOff(): TimeOffCalendarData {
-  const apiResults = timeOffStore.teamTimeOffRequests
+  const apiResults = timeOffStore.calendar.timeoff
   let sortedTimeOff: TimeOffCalendarData = []
   if (apiResults) {
     for (let i=0; i<5; i++) {
@@ -206,37 +228,44 @@ function teamTimeOff(): TimeOffCalendarData {
   return sortedTimeOff
 }
 
-function retrieveThisWeekTeamTimeOff(): Promise<void> {
-  // Get all team time off for this week
+function retrieverThisWeekCalendar(): Promise<void> {
   return new Promise((resolve, reject) => {
-    timeOffStore.getTeamTimeOffRequests(thisWeekMonday.value)
+    timeOffStore.getCalendar({
+      monday: thisWeekMonday.value, unit: unit.value.pk,
+      manager: manager.value.pk, title: title.value.pk
+    })
       .then(() => {
         thisWeekLoaded.value = true
         resolve()
       })
       .catch(e => {
-        console.error('Error retrieving team time off', e)
+        console.error('Error retrieving this week calendar', e)
         reject()
       })
   })
 }
 
-function retrieveTeamTimeOff(): void {
-  // Get all team time off plus and minus 1 year from today
-  timeOffStore.getTeamTimeOffRequests()
+function retrieveCalendar(): void {
+  timeOffStore.getCalendar({
+    monday: null, unit: unit.value.pk, manager: manager.value.pk,
+    title: title.value.pk
+  })
     .then(() => {
       allDatesLoaded.value = true
     })
     .catch(e => {
-      console.error('Error retrieving team time off', e)
+      console.error('Error retrieving calendar', e)
     })
 }
 
-function setDates() {
-  let prevMonday = new Date()
-  prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7)
-  thisWeekMonday.value = prevMonday
-  selectedMonday.value = prevMonday
+function setDates(): Promise<void> {
+  return new Promise((resolve) => {
+    let prevMonday = new Date()
+    prevMonday.setDate(prevMonday.getDate() - (prevMonday.getDay() + 6) % 7)
+    thisWeekMonday.value = prevMonday
+    selectedMonday.value = prevMonday
+    resolve()
+  })
 }
 
 function setThisWeek() {
@@ -255,10 +284,18 @@ function weekForward() {
   )
 }
 
+function doRetrieveCalendar() {
+  retrieverThisWeekCalendar().then(() => {
+    retrieveCalendar()
+  })
+}
+
 onMounted(() => {
-  setDates()
-  retrieveThisWeekTeamTimeOff().then(() => {
-    retrieveTeamTimeOff()
+  unit.value = {
+    pk: userStore.profile.unit_pk, name: userStore.profile.unit_name
+  }
+  setDates().then(() => {
+    doRetrieveCalendar()
   })
 })
 
