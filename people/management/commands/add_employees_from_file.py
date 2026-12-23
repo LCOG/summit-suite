@@ -142,7 +142,7 @@ class Command(BaseCommand):
                 unit_or_program = UnitOrProgram.objects.get(name='Development')
             elif department in ['DPG']:
                 unit_or_program = UnitOrProgram.objects.get(name='DPG')
-            elif department in ['Eligibility1', 'Eligibility 2', 'Eligibility 3']:
+            elif department in ['Eligibility1', 'Eligibility 2', 'Eligibility 3', 'Eligibility 4']:
                 unit_or_program = UnitOrProgram.objects.get(name='Eligibility')
             elif department in ['Facilities']:
                 unit_or_program = UnitOrProgram.objects.get(name='Facilities')
