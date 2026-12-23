@@ -614,9 +614,10 @@ class Employee(models.Model):
         ).exists()
 
     def can_view_secure(self):
-        return self.user.groups.filter(
-            name='Can View Secure'
-        ).exists()
+        org_access = self.user.employee.organization.modules\
+            .filter(name="Secure").exists()
+        user_access = self.user.groups.filter(name='Can View Secure').exists()
+        return org_access or user_access
 
     def can_view_secure_admin(self):
         return self.user.groups.filter(
