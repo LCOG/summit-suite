@@ -1,99 +1,110 @@
 <template>
-  <q-page class="q-pa-md" v-if="isAuthenticated()">
-    <q-spinner-grid
-      v-if="!isProfileLoaded()"
-      class="spinner"
-      color="primary"
-      size="xl"
-    />
-    <div else class="row justify-center">
-      <div class="text-h5">
-        Select a menu item to get started
+  <q-page class="q-pa-md">
+    <div v-if="isAuthenticated()">
+      <q-spinner-grid
+        v-if="!isProfileLoaded()"
+        class="spinner"
+        color="primary"
+        size="xl"
+      />
+      <div v-else class="row justify-center">
+        <div class="text-h5">
+          Select a menu item to get started
+        </div>
       </div>
-    </div>
-    <!-- <div class="q-py-md">
-      <div class="text-h4 q-mb-md">Your Next Review</div>
-      <div v-if="nextReview().employee_pk">
-        <div class="q-mb-sm">
-          Current Performance Period:
-          {{ readableDate(nextReview().period_start_date) }} -
-          {{ readableDate(nextReview().period_end_date) }}
-        </div>
-        <div v-if="nextReviewNeedsEvaluation()">
-          Your manager has not yet completed their evaluation.
-        </div>
-        <div v-if="!nextReviewNeedsEvaluation() && !userSignedNextEvaluation()">
-          <div>
-            Your manager has completed their evaluation and it is ready for your
-            review.
+      <!-- <div class="q-py-md">
+        <div class="text-h4 q-mb-md">Your Next Review</div>
+        <div v-if="nextReview().employee_pk">
+          <div class="q-mb-sm">
+            Current Performance Period:
+            {{ readableDate(nextReview().period_start_date) }} -
+            {{ readableDate(nextReview().period_end_date) }}
           </div>
-          <q-btn @click="viewReview(nextReview().pk)" class="q-mt-sm">
-            View and Sign Evaluation
+          <div v-if="nextReviewNeedsEvaluation()">
+            Your manager has not yet completed their evaluation.
+          </div>
+          <div v-if="!nextReviewNeedsEvaluation() && !userSignedNextEvaluation()">
+            <div>
+              Your manager has completed their evaluation and it is ready for your
+              review.
+            </div>
+            <q-btn @click="viewReview(nextReview().pk)" class="q-mt-sm">
+              View and Sign Evaluation
+            </q-btn>
+          </div>
+          <q-btn
+            v-if="!nextReviewNeedsEvaluation() && userSignedNextEvaluation()"
+            @click="viewReview(nextReview().pk)"
+          >
+            View Evaluation
           </q-btn>
-        </div>
-        <q-btn
-          v-if="!nextReviewNeedsEvaluation() && userSignedNextEvaluation()"
-          @click="viewReview(nextReview().pk)"
-        >
-          View Evaluation
-        </q-btn>
 
-      </div>
-      <div v-else>
-        <div class="text-body1">
-          You do not have a scheduled upcoming review
+        </div>
+        <div v-else>
+          <div class="text-body1">
+            You do not have a scheduled upcoming review
+          </div>
         </div>
       </div>
-    </div>
-    <div class="q-py-md" v-if="isManager()">
-      <div class="row items-center q-mb-md">
-        <q-avatar
-          icon="assignment_ind"
-          color="primary"
-          text-color="white"
-          font-size="32px"
-          class="q-mr-sm"
-        />
-        <div class="text-h4">Reviews for your Direct Reports</div>
+      <div class="q-py-md" v-if="isManager()">
+        <div class="row items-center q-mb-md">
+          <q-avatar
+            icon="assignment_ind"
+            color="primary"
+            text-color="white"
+            font-size="32px"
+            class="q-mr-sm"
+          />
+          <div class="text-h4">Reviews for your Direct Reports</div>
+        </div>
+        <div class="text-h6">Action Required</div>
+          <ReviewTable
+            :actionRequired="true"
+            :managerPk="userStore.getEmployeeProfile.employee_pk"
+          />
+        <div class="text-h6">No Action Required</div>
+          <ReviewTable
+            :actionRequired="false"
+            :managerPk="userStore.getEmployeeProfile.employee_pk"
+          />
       </div>
-      <div class="text-h6">Action Required</div>
-        <ReviewTable
-          :actionRequired="true"
-          :managerPk="userStore.getEmployeeProfile.employee_pk"
-        />
-      <div class="text-h6">No Action Required</div>
-        <ReviewTable
-          :actionRequired="false"
-          :managerPk="userStore.getEmployeeProfile.employee_pk"
-        />
+      <div
+        class="q-py-md"
+        v-if="isUpperManager() || isTheHRManager() || isTheExecutiveDirector()"
+      >
+        <div class="row items-center q-mb-md">
+          <q-avatar
+            icon="assignment_turned_in"
+            color="primary"
+            text-color="white"
+            font-size="32px"
+            class="q-mr-sm"
+          />
+          <div class="text-h4">Reviews to Sign</div>
+        </div>
+        <div class="text-h6">Signature Required</div>
+          <ReviewTable
+            :signature="true"
+            :actionRequired="true"
+            :managerPk="userStore.getEmployeeProfile.employee_pk"
+          />
+        <div class="text-h6">Signed</div>
+          <ReviewTable
+            :signature="true"
+            :actionRequired="false"
+            :managerPk="userStore.getEmployeeProfile.employee_pk"
+          />
+      </div> -->
     </div>
-    <div
-      class="q-py-md"
-      v-if="isUpperManager() || isTheHRManager() || isTheExecutiveDirector()"
-    >
-      <div class="row items-center q-mb-md">
-        <q-avatar
-          icon="assignment_turned_in"
-          color="primary"
-          text-color="white"
-          font-size="32px"
-          class="q-mr-sm"
-        />
-        <div class="text-h4">Reviews to Sign</div>
+    <div v-else style="margin-left: 10px;">
+      <div class="row">
+        <q-icon name="north_west" size="32px"></q-icon>
+        <div class="text-h5">Welcome to Summit Suite</div>
       </div>
-      <div class="text-h6">Signature Required</div>
-        <ReviewTable
-          :signature="true"
-          :actionRequired="true"
-          :managerPk="userStore.getEmployeeProfile.employee_pk"
-        />
-      <div class="text-h6">Signed</div>
-        <ReviewTable
-          :signature="true"
-          :actionRequired="false"
-          :managerPk="userStore.getEmployeeProfile.employee_pk"
-        />
-    </div> -->
+      <div class="row">
+        <div class="text-h5" style="margin-left: 32px;">Sign in to begin</div>
+      </div>
+    </div>
   </q-page>
 </template>
 
