@@ -614,8 +614,13 @@ class Employee(models.Model):
         ).exists()
 
     def can_view_secure(self):
-        org_access = self.user.employee.organization.modules\
-            .filter(name="Secure").exists()
+        if hasattr(self.user, 'employee') and \
+            hasattr(self.user.employee, 'organization') and \
+            hasattr(self.user.employee.organization, 'modules'):
+            org_access = self.user.employee.organization.modules\
+                .filter(name="Secure").exists()
+        else:
+            org_access = False
         user_access = self.user.groups.filter(name='Can View Secure').exists()
         return org_access or user_access
 
@@ -838,7 +843,7 @@ class PerformanceReview(models.Model):
         added_hr_manager = False
         added_executive_director = False
         while True:
-            # Try to get the current Employee's signature and add it to the signature list
+            # Decide which employee we're currently processing in the chain
             if len(signatures) == 0:
                 title = "Employee"
             elif len(signatures) == 1:
@@ -848,7 +853,17 @@ class PerformanceReview(models.Model):
                     title = employee.job_title.name
                 else:
                     title = None
-            signature = Signature.objects.filter(review=self, employee=employee).first()
+
+            # Try to get the current Employee's signature
+            if title == "Manager":
+                signature = Signature.objects.filter(review=self, employee=employee).first()
+                if not signature:
+                    signature = Signature.objects.filter(review=self, is_manager=True).first()
+                    employee = signature.employee if signature else employee
+            else:
+                signature = Signature.objects.filter(review=self, employee=employee).first()
+            
+            # Add signature to the list
             if signature:
                 signatures.append([title, signature.employee.name, signature.date, None, False]) # Not ready to sign because there is a signature
             else:
@@ -1032,6 +1047,7 @@ class Signature(models.Model):
         verbose_name=_("performance review"),
         on_delete=models.CASCADE
     )
+    is_manager = models.BooleanField(_("is manager signature"), default=False)
     is_hr = models.BooleanField(_("is HR manager signature"), default=False)
 
 
