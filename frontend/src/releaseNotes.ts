@@ -4,6 +4,16 @@
 
 export const releases = [
   {
+    version: '1.27.0',
+    date: new Date(2026, 11, 28),
+    changes: [
+      {
+        type: 'improved',
+        description: 'Backend updates to performance reviews.'
+      },
+    ]
+  },
+  {
     version: '1.26.1',
     date: new Date(2026, 11, 16),
     changes: [
