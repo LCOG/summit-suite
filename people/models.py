@@ -614,8 +614,13 @@ class Employee(models.Model):
         ).exists()
 
     def can_view_secure(self):
-        org_access = self.user.employee.organization.modules\
-            .filter(name="Secure").exists()
+        if hasattr(self.user, 'employee') and \
+            hasattr(self.user.employee, 'organization') and \
+            hasattr(self.user.employee.organization, 'modules'):
+            org_access = self.user.employee.organization.modules\
+                .filter(name="Secure").exists()
+        else:
+            org_access = False
         user_access = self.user.groups.filter(name='Can View Secure').exists()
         return org_access or user_access
 
