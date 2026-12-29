@@ -328,6 +328,10 @@ class Employee(models.Model):
                 if self != old_manager:
                     old_manager.is_hr_manager = False
                     old_manager.save()
+                    # Reasssign any outstanding Signature reminders
+                    SignatureReminder.objects.filter(
+                        signed=False, employee=old_manager
+                    ).update(employee=self)
             except Employee.DoesNotExist:
                 pass
         # is_executive_director can only apply to ONE Employee PER Organization
@@ -339,6 +343,10 @@ class Employee(models.Model):
                 if self != old_director:
                     old_director.is_executive_director = False
                     old_director.save()
+                    # Reasssign any outstanding Signature reminders
+                    SignatureReminder.objects.filter(
+                        signed=False, employee=old_director
+                    ).update(employee=self)
             except Employee.DoesNotExist:
                 pass
         super().save(*args, **kwargs)
@@ -907,22 +915,34 @@ class PerformanceReview(models.Model):
                 ]) # Not ready to sign because there is a signature
             else:
                 # If last manager has signed, we are ready
-                direct_report_signature = Signature.objects.filter(review=self, employee=last_employee_in_chain).first()
+                direct_report_signature = Signature.objects.filter(
+                    review=self, employee=last_employee_in_chain
+                ).first()
                 ready_to_sign = False
                 if direct_report_signature:
                     ready_to_sign = True
-                signatures.append(["Human Resources Manager", None, None, hr_manager.pk, ready_to_sign])
+                signatures.append([
+                    "Human Resources Manager", None, None, hr_manager.pk,
+                    ready_to_sign
+                ])
         if not added_executive_director:
             ed = Employee.objects.filter(is_executive_director=True).first()
-            ed_signature = Signature.objects.filter(review=self, employee=ed).first()
+            ed_signature = Signature.objects.filter(
+                review=self, is_ed=True
+            ).first()
             if ed_signature:
-                signatures.append(["Executive Director", ed.name, ed_signature.date, None, False]) # Not ready to sign because there is a signature
+                signatures.append([
+                    "Executive Director", ed_signature.employee.name,
+                    ed_signature.date, None, False
+                ]) # Not ready to sign because there is a signature
             else:
                 # If HR manager has signed, we are ready
                 ready_to_sign = False
                 if hr_signature:
                     ready_to_sign = True
-                signatures.append(["Executive Director", None, None, ed.pk, ready_to_sign])
+                signatures.append([
+                    "Executive Director", None, None, ed.pk, ready_to_sign
+                ])
         return signatures
 
     # NOTE: Not currently used, as we just wait for the next review to be
@@ -1049,6 +1069,9 @@ class Signature(models.Model):
     )
     is_manager = models.BooleanField(_("is manager signature"), default=False)
     is_hr = models.BooleanField(_("is HR manager signature"), default=False)
+    is_ed = models.BooleanField(
+        _("is executive director signature"), default=False
+    )
 
 
 class ReviewNote(models.Model):

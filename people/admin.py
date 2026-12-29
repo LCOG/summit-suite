@@ -139,7 +139,7 @@ class SignatureReminderInline(admin.TabularInline):
 
 class SignatureInline(admin.TabularInline):
     model = Signature
-    fields = ("employee", "date", "is_manager", "is_hr")
+    fields = ("employee", "date", "is_manager", "is_hr", "is_ed")
     readonly_fields = ("date",)
     extra = 0
 

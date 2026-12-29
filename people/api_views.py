@@ -641,7 +641,7 @@ class SignatureViewSet(viewsets.ModelViewSet):
         is_manager = pr.employee.manager == employee
         new_signature = Signature.objects.create(
             review=pr, employee=employee, is_manager=is_manager,
-            is_hr=employee.is_hr_manager
+            is_hr=employee.is_hr_manager, is_ed=employee.is_executive_director
         )
 
         # Set all SignatureReminders for this employee and review to signed
