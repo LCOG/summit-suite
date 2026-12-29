@@ -74,6 +74,7 @@
             :key="link.title"
             v-bind="link"
             :id="link.id"
+            :subtitle="link.subtitle"
           />
         </div>
         <q-item
@@ -123,6 +124,7 @@ let drawerMini = ref(true)
 
 interface LinkData {
   title: string
+  subtitle?: string
   icon: string
   link: string
   id?: string
@@ -132,6 +134,7 @@ interface LinkData {
 const navLinks: Array<LinkData> = [
   {
     title: 'Delegate',
+    subtitle: 'Manage team responsiblities',
     icon: 'hardware',
     link: '/responsibilities',
     id: 'nav-responsibilities',
@@ -139,18 +142,21 @@ const navLinks: Array<LinkData> = [
   },
   {
     title: 'Expense',
+    subtitle: 'Record/approve credit card purchases',
     icon: 'credit_card',
     link: '/expenses',
     access: { module: 'expense', flag: 'can_view_expense' }
   },
   {
     title: 'Flow',
+    subtitle: 'Manage workflows',
     icon: 'double_arrow',
     link: '/workflows',
     access: { module: 'flow', flag: 'can_view_flow' }
   },
   {
     title: 'Reserve',
+    subtitle: 'Reserve a desk',
     icon: 'laptop',
     link: '/desk-reservation/schaefers/1',
     id: 'nav-schaefers-desk-reservation',
@@ -158,12 +164,14 @@ const navLinks: Array<LinkData> = [
   },
   {
     title: 'Review',
+    subtitle: 'Manage performance reviews',
     icon: 'assignment_turned_in',
     link: '/reviews',
     access: { module: 'review', flag: 'can_view_review' }
   },
   {
     title: 'Schedule',
+    subtitle: 'Manage time off requests',
     icon: 'schedule',
     link: '/timeoff',
     id: 'nav-timeoff',
@@ -171,6 +179,7 @@ const navLinks: Array<LinkData> = [
   },
   {
     title: 'Secure',
+    subtitle: 'Complete security assignments',
     icon: 'phishing',
     link: '/phish/dashboard',
     access: { module: 'secure', flag: 'can_view_secure' }
@@ -200,12 +209,14 @@ const navLinks: Array<LinkData> = [
   // },
   {
     title: 'Organization',
+    subtitle: 'View organizational structure',
     icon: 'diversity_3',
     link: '/organization',
     id: 'nav-organization'
   },
   {
     title: 'My Profile',
+    subtitle: 'View/edit your profile',
     icon: 'person',
     link: '/profile',
     id: 'nav-profile'

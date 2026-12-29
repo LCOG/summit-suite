@@ -14,6 +14,9 @@
     <q-item-section>
       <q-item-label>{{ title }}</q-item-label>
     </q-item-section>
+    <q-tooltip v-if="subtitle" :delay="500" class="text-body2">
+      {{ subtitle }}
+    </q-tooltip>
   </q-item>
 </template>
 
@@ -26,6 +29,11 @@ export default defineComponent({
     title: {
       type: String,
       required: true
+    },
+    subtitle: {
+      type: String,
+      required: false,
+      default: ''
     },
     link: {
       type: String,
