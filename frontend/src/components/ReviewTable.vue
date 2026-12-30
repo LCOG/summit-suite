@@ -364,6 +364,10 @@ const managerColumns: QTableProps['columns'] = [
     field: 'employee_name', sortable: true
   },
   {
+    name: 'title', label: 'Title', align: 'center',
+    field: 'employee_job_title', sortable: true
+  },
+  {
     name: 'performancePeriod', align: 'center', label: 'Performance Period',
     field: 'period_end_date', sortable: true
   },
@@ -382,6 +386,10 @@ const managerCompleteColumns: QTableProps['columns'] = [
   {
     name: 'employeeName', label: 'Employee', align: 'center',
     field: 'employee_name', sortable: true
+  },
+  {
+    name: 'title', label: 'Title', align: 'center',
+    field: 'employee_job_title', sortable: true
   },
   {
     name: 'performancePeriod', align: 'center', label: 'Performance Period',
@@ -410,6 +418,10 @@ const employeeCompleteColumns: QTableProps['columns'] = [
   {
     name: 'performancePeriod', align: 'center', label: 'Performance Period',
     field: 'period_end_date', sortable: true
+  },
+  {
+    name: 'title', label: 'Title', align: 'center',
+    field: 'employee_job_title', sortable: true
   },
   { name: 'actions', label: 'Actions', align: 'center', field: ''},
 ]

@@ -308,6 +308,9 @@ class PerformanceReviewBaseSerializer(serializers.ModelSerializer):
     employee_pk = serializers.IntegerField(
         source='employee.pk', read_only=True
     )
+    employee_job_title = serializers.CharField(
+        source='job_title.name', required=False
+    )
     days_until_review = serializers.SerializerMethodField()
     employee_action_required = serializers.SerializerMethodField()
     status = serializers.CharField(source='get_status_display', required=False)
@@ -335,9 +338,9 @@ class PerformanceReviewSimpleSerializer(PerformanceReviewBaseSerializer):
     class Meta:
         model = PerformanceReview
         fields = [
-            'url', 'pk', 'employee_name', 'employee_pk', 'period_start_date',
-            'period_end_date', 'days_until_review', 'status',
-            'employee_action_required', 'complete', 'ed_signed'
+            'url', 'pk', 'employee_name', 'employee_pk', 'employee_job_title',
+            'period_start_date', 'period_end_date', 'days_until_review',
+            'status', 'employee_action_required', 'complete', 'ed_signed'
         ]
     
     @staticmethod
@@ -364,9 +367,6 @@ class PerformanceReviewSerializer(PerformanceReviewBaseSerializer):
     )
     employee_unit_or_program = serializers.CharField(
         source='unit_or_program.name', required=False
-    )
-    employee_job_title = serializers.CharField(
-        source='job_title.name', required=False
     )
     manager_pk = serializers.IntegerField(
         source='employee.manager.pk', read_only=True
