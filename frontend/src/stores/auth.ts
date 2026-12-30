@@ -72,7 +72,7 @@ export const useAuthStore = defineStore('auth', {
           .then((response) => {
             resolve({
               'token': response.accessToken,
-              'expiresOn': response.expiresOn.getTime()
+              'expiresOn': Math.floor(response.expiresOn.getTime() / 1000)
             })
           })
           .catch((err) => {

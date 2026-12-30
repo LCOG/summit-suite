@@ -31,9 +31,14 @@ async def add_request_to_outlook(graph_client, tor):
                     timedelta(days=1)).strftime('%Y-%m-%d')
         end_date_time = f"{end_date}T00:00:00"
         is_all_day = True
-
+    # Event prefix
+    if tor.type:
+        event_subject = f"{tor.type}"
+    else:
+        event_subject = "Time Off"
+    # Create event object
     event = Event(
-        subject=f"Time Off: {tor.employee.name}",
+        subject=f"{event_subject}",
         body=ItemBody(
             content_type=BodyType.Text,
             content=tor.note or "Time off request",

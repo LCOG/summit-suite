@@ -153,12 +153,14 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
         start_time = request.data.get('startTime', None)
         end_time = request.data.get('endTime', None)
         type = request.data.get('type', None)
-        type_pk = type['pk'] if type is not None else None
+        # Prefetch request type so that we can use it in add_request_to_outlook
+        type_obj = RequestType.objects.get(pk=type['pk'])\
+            if type is not None else None
         note = request.data['note']
         private_note = request.data['privateNote']
         employee = request.user.employee
         tor = TimeOffRequest.objects.create(
-            start_date=start_date, end_date=end_date, type_id=type_pk,
+            start_date=start_date, end_date=end_date, type=type_obj,
             note=note, private_note=private_note, start_time=start_time,
             end_time=end_time, employee=employee
         )
@@ -167,11 +169,8 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
         # Add to calendar
         graph_token = request.headers.get("X-Microsoft-Graph-Token")
         expires_on = request.headers.get("X-Microsoft-Graph-Expires-On")
-        if graph_token:
-            graph_client = get_graph_client(
-                graph_token,
-                expires_on if expires_on else int(time()) + 3600,
-            )
+        if graph_token and expires_on:
+            graph_client = get_graph_client(graph_token, int(expires_on))
             async_to_sync(add_request_to_outlook)(graph_client, tor)
 
         serialized_tor = TimeOffRequestPrivateSerializer(
