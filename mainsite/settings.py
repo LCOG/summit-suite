@@ -396,6 +396,19 @@ CORS_ALLOWED_ORIGINS = [
     PHISHING_DOMAIN
 ]
 
+CORS_ALLOW_HEADERS = [
+    "accept",
+    "accept-encoding",
+    "authorization",
+    "content-type",
+    "origin",
+    "user-agent",
+    "x-csrftoken",
+    "x-requested-with",
+    "x-microsoft-graph-token",
+    "x-microsoft-graph-expires-on"
+]
+
 # Overwrite production settings with local ones
 try:
     from .settings_local import *

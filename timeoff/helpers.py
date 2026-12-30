@@ -1,5 +1,10 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
+from msgraph.generated.models.body_type import BodyType
+from msgraph.generated.models.date_time_time_zone import DateTimeTimeZone
+from msgraph.generated.models.event import Event
+from msgraph.generated.models.item_body import ItemBody
 import os
+import uuid
 
 from django.contrib.sites.models import Site
 from django.template.loader import render_to_string
@@ -8,6 +13,43 @@ from django.utils.html import strip_tags
 from mainsite.helpers import next_weekday, send_email, send_email_multiple
 from people.models import Employee
 from timeoff.models import TimeOffRequest, TimeOffRequestTemporaryApprover
+
+
+async def add_request_to_outlook(graph_client, tor):
+    if tor.start_time is not None and tor.end_time is not None:
+        start_date_time = (
+            f"{tor.start_date}T{tor.start_time}:00"
+        )
+        end_date_time = (
+            f"{tor.end_date}T{tor.end_time}:00"
+        )
+        is_all_day = False
+    else:
+        start_date_time = f"{tor.start_date}T00:00:00"
+        # Add 1 day to the end date so the event spans the entire last day
+        end_date = (datetime.strptime(tor.end_date, '%Y-%m-%d') +
+                    timedelta(days=1)).strftime('%Y-%m-%d')
+        end_date_time = f"{end_date}T00:00:00"
+        is_all_day = True
+
+    event = Event(
+        subject=f"Time Off: {tor.employee.name}",
+        body=ItemBody(
+            content_type=BodyType.Text,
+            content=tor.note or "Time off request",
+        ),
+        start=DateTimeTimeZone(
+            date_time=start_date_time,
+            time_zone="Pacific Standard Time",
+        ),
+        end=DateTimeTimeZone(
+            date_time=end_date_time,
+            time_zone="Pacific Standard Time",
+        ),
+        is_all_day=is_all_day,
+        transaction_id=str(uuid.uuid4()),
+    )
+    return await graph_client.me.events.post(event)
 
 
 def send_manager_new_timeoff_request_notification(tor):

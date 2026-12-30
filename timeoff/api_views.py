@@ -1,26 +1,25 @@
+from asgiref.sync import async_to_sync
 import datetime
 from time import time
-from responsibilities.models import Responsibility
 
 from rest_framework import viewsets
 from rest_framework.decorators import action
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 
 from django.db.models import Q
 
+from mainsite.ms_graph import get_graph_client
 from mainsite.helpers import is_true_string
-
 from people.models import Employee
-
+from responsibilities.models import Responsibility
 from timeoff.helpers import (
+    add_request_to_outlook,
     send_employee_manager_approved_timeoff_request_notification,
     send_manager_new_timeoff_request_notification
 )
 from timeoff.models import (
     RequestType, TimeOffRequest, TimeOffRequestTemporaryApprover
 )
-
 from timeoff.serializers import (
     ConflictingResponsibilitiesSerializer, RequestTypeSerializer,
     TimeOffRequestPrivateSerializer, TimeOffRequestPublicSerializer
@@ -71,9 +70,6 @@ class CalendarViewSet(viewsets.ViewSet):
 
 class TimeOffRequestViewSet(viewsets.ModelViewSet):
     queryset = TimeOffRequest.objects.all()
-    # permission_classes = [
-    #     IsAuthenticatedOrReadOnly
-    # ]
 
     def get_serializer_class(self):
         if 'team' in self.request.GET and is_true_string(self.request.GET['team']):
@@ -161,15 +157,26 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
         note = request.data['note']
         private_note = request.data['privateNote']
         employee = request.user.employee
-        timeoffrequest = TimeOffRequest.objects.create(
+        tor = TimeOffRequest.objects.create(
             start_date=start_date, end_date=end_date, type_id=type_pk,
             note=note, private_note=private_note, start_time=start_time,
             end_time=end_time, employee=employee
         )
-        send_manager_new_timeoff_request_notification(timeoffrequest)
-        serialized_timeoffrequest = TimeOffRequestPrivateSerializer(
-            timeoffrequest, context={'request': request})
-        return Response(serialized_timeoffrequest.data)
+        send_manager_new_timeoff_request_notification(tor)
+
+        # Add to calendar
+        graph_token = request.headers.get("X-Microsoft-Graph-Token")
+        expires_on = request.headers.get("X-Microsoft-Graph-Expires-On")
+        if graph_token:
+            graph_client = get_graph_client(
+                graph_token,
+                expires_on if expires_on else int(time()) + 3600,
+            )
+            async_to_sync(add_request_to_outlook)(graph_client, tor)
+
+        serialized_tor = TimeOffRequestPrivateSerializer(
+            tor, context={'request': request})
+        return Response(serialized_tor.data)
 
     def update(self, request, pk=None):
         tor = TimeOffRequest.objects.get(pk=pk)
@@ -285,9 +292,6 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
 class RequestTypeViewSet(viewsets.ModelViewSet):
     queryset = RequestType.objects.all()
     serializer_class = RequestTypeSerializer
-    # permission_classes = [
-    #     IsAuthenticatedOrReadOnly
-    # ]
 
     def get_queryset(self):
         user = self.request.user

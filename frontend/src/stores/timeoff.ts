@@ -2,12 +2,15 @@ import axios from 'axios'
 import { defineStore } from 'pinia'
 
 import { apiURL, handlePromiseError } from 'src/stores/index'
+import { useAuthStore } from 'src/stores/auth'
 import { useUserStore } from 'src/stores/user'
 import {
   EmployeeConflictingResponsibilities, RequestType, TimeOffRequestAcknowledge,
   TimeOffRequestCreate, TimeOffRequestDates, TimeOffRequestRetrieve,
   TimeOffRequestUpdate
 } from 'src/types'
+import { myMSALObj } from 'src/utils/ms-auth'
+
 
 export const useTimeOffStore = defineStore('timeoff', {
   state: () => ({
@@ -173,20 +176,31 @@ export const useTimeOffStore = defineStore('timeoff', {
     },
     createTimeOffRequest(timeOffRequest: TimeOffRequestCreate) {
       return new Promise((resolve, reject) => {
-        axios({
-          url: `${ apiURL }api/v1/timeoffrequest`,
-          data: timeOffRequest,
-          method: 'POST'
-        })
-          .then(() => {
-            this.getMyTimeOffRequests()
-            const userStore = useUserStore()
-            userStore.userRequest()
-              .catch(err => console.log(err))
-            resolve('Successfully created time off request')
+        const authStore = useAuthStore()
+        authStore.getMSGraphToken(myMSALObj)
+          .then(({token, expiresOn}) => {
+            axios({
+              url: `${ apiURL }api/v1/timeoffrequest`,
+              data: timeOffRequest,
+              method: 'POST',
+              headers: {
+                'X-Microsoft-Graph-Token': `${token}`,
+                'X-Microsoft-Graph-Expires-On': `${expiresOn}`
+              }
+            })
+              .then(() => {
+                this.getMyTimeOffRequests()
+                const userStore = useUserStore()
+                userStore.userRequest()
+                  .catch(err => console.log(err))
+                resolve('Successfully created time off request')
+              })
+              .catch(e => {
+                handlePromiseError(reject, 'Error creating time off request', e)
+              })
           })
           .catch(e => {
-            handlePromiseError(reject, 'Error creating time off request', e)
+            handlePromiseError(reject, 'Error getting MS Graph token', e)
           })
       })
     },

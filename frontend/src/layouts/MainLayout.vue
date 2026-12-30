@@ -219,6 +219,7 @@ const visibleNavLinks = computed(() => {
 })
 
 // For msal.js Azure/AD SSO
+// TODO: Remove from here as it is now in ms-auth.ts
 const msalConfig: Configuration = {
   auth: {
     clientId: '2c4ec8a0-6be9-4c9c-a6b6-6a40392b8e3e',

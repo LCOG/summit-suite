@@ -1,5 +1,6 @@
-import { defineStore } from 'pinia'
 import axios from 'axios'
+import { UserAgentApplication } from 'msal'
+import { defineStore } from 'pinia'
 
 import { apiURL } from 'src/stores/index'
 import { useMealsStore } from 'src/stores/meals'
@@ -33,7 +34,7 @@ export const useAuthStore = defineStore('auth', {
       return this.authenticate(user, `${ apiURL }api/api-token-auth/`)
     },
     authenticate(
-      user: { username: string, password: string } | 
+      user: { username: string, password: string } |
         { username: string, firstName: string, lastName: string },
       url: string
     ): Promise<string> {
@@ -58,6 +59,25 @@ export const useAuthStore = defineStore('auth', {
           localStorage.removeItem('user-token')
           reject(err)
         })
+      })
+    },
+    getMSGraphToken(msalObj: UserAgentApplication): Promise<{
+      token: string, expiresOn: number
+    }> {
+      return new Promise((resolve, reject) => {
+        msalObj.acquireTokenSilent({
+          scopes: ['https://graph.microsoft.com/Calendars.ReadWrite'],
+          account: msalObj.getAccount(),
+        })
+          .then((response) => {
+            resolve({
+              'token': response.accessToken,
+              'expiresOn': response.expiresOn.getTime()
+            })
+          })
+          .catch((err) => {
+            reject(err)
+          })
       })
     },
     authLogout() {
@@ -93,7 +113,7 @@ export const useAuthStore = defineStore('auth', {
           .catch(err => console.log(err))
         workflowsStore.authLogout()
           .catch(err => console.log(err))
-        
+
         resolve('Successfully logged user out')
       })
     }

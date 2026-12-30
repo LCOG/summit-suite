@@ -9,6 +9,8 @@ django-js-asset==2.0.0
 django-storages==1.13.2      # Static and media file storage
 djangorestframework==3.18.0  # API framework
 jmespath==0.10.0
+msgraph-core==1.5.2          # Microsoft Graph core library
+msgraph-sdk==1.67.0          # Microsoft Graph SDK
 pillow==12.3.0               # For image uploads
 psutil==7.2.2                # For monitoring memory usage
 psycopg==3.1.10              # Postgres adapter for Python
