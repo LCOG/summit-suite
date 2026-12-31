@@ -206,20 +206,31 @@ export const useTimeOffStore = defineStore('timeoff', {
     },
     updateTimeOffRequest(data: TimeOffRequestUpdate) {
       return new Promise((resolve, reject) => {
-        axios({
-          url: `${ apiURL }api/v1/timeoffrequest/${ data.pk }`,
-          data,
-          method: 'PUT'
-        })
-          .then(() => {
-            this.getMyTimeOffRequests()
-            const userStore = useUserStore()
-            userStore.userRequest()
-              .catch(err => console.log(err))
-            resolve('Successfully updated time off request')
+        const authStore = useAuthStore()
+        authStore.getMSGraphToken(myMSALObj)
+          .then(({token, expiresOn}) => {
+            axios({
+              url: `${ apiURL }api/v1/timeoffrequest/${ data.pk }`,
+              data,
+              method: 'PUT',
+              headers: {
+                'X-Microsoft-Graph-Token': `${token}`,
+                'X-Microsoft-Graph-Expires-On': `${expiresOn}`
+              }
+            })
+              .then(() => {
+                this.getMyTimeOffRequests()
+                const userStore = useUserStore()
+                userStore.userRequest()
+                  .catch(err => console.log(err))
+                resolve('Successfully updated time off request')
+              })
+              .catch(e => {
+                handlePromiseError(reject, 'Error updating time off request', e)
+              })
           })
           .catch(e => {
-            handlePromiseError(reject, 'Error updating time off request', e)
+            handlePromiseError(reject, 'Error getting MS Graph token', e)
           })
       })
     },
@@ -261,6 +272,9 @@ export const useTimeOffStore = defineStore('timeoff', {
               .catch(e => {
                 handlePromiseError(reject, 'Error deleting time off request', e)
               })
+          })
+          .catch(e => {
+            handlePromiseError(reject, 'Error getting MS Graph token', e)
           })
       })
     },

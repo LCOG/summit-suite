@@ -57,6 +57,49 @@ async def add_event_to_outlook(graph_client, tor):
     return await graph_client.me.events.post(event)
 
 
+async def update_event_in_outlook(graph_client, tor):
+    if not tor.outlook_event_id:
+        return None
+    
+    if tor.start_time is not None and tor.end_time is not None:
+        start_date_time = (
+            f"{tor.start_date}T{tor.start_time}"
+        )
+        end_date_time = (
+            f"{tor.end_date}T{tor.end_time}"
+        )
+        is_all_day = False
+    else:
+        start_date_time = f"{tor.start_date}T00:00:00"
+        # Add 1 day to the end date so the event spans the entire last day
+        end_date = tor.end_date + timedelta(days=1)
+        end_date_time = end_date.strftime('%Y-%m-%d') + "T00:00:00"
+        is_all_day = True
+    # Event prefix
+    if tor.type:
+        event_subject = f"{tor.type}"
+    else:
+        event_subject = "Time Off"
+    # Event object
+    event = Event(
+        subject=f"{event_subject}",
+        body=ItemBody(
+            content_type=BodyType.Text,
+            content=tor.note or "Time off request",
+        ),
+        start=DateTimeTimeZone(
+            date_time=start_date_time,
+            time_zone="Pacific Standard Time",
+        ),
+        end=DateTimeTimeZone(
+            date_time=end_date_time,
+            time_zone="Pacific Standard Time",
+        ),
+        is_all_day=is_all_day
+    )
+    await graph_client.me.events.by_event_id(tor.outlook_event_id).patch(event)
+
+
 async def delete_event_from_outlook(graph_client, event_id):
     try:
         await graph_client.me.events.by_event_id(event_id).delete()

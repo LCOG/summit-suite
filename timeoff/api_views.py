@@ -16,7 +16,7 @@ from responsibilities.models import Responsibility
 from timeoff.helpers import (
     add_event_to_outlook, delete_event_from_outlook,
     send_employee_manager_approved_timeoff_request_notification,
-    send_manager_new_timeoff_request_notification
+    send_manager_new_timeoff_request_notification, update_event_in_outlook
 )
 from timeoff.models import (
     RequestType, TimeOffRequest, TimeOffRequestTemporaryApprover
@@ -192,8 +192,10 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
         tor.start_time = request.data.get('startTime', None)
         tor.end_time = request.data.get('endTime', None)
         type = request.data.get('type', None)
-        type_pk = type['pk'] if type is not None else None
-        tor.type_id = type_pk
+        # Prefetch request type so that we can use it in add_request_to_outlook
+        type_obj = RequestType.objects.get(pk=type['pk'])\
+            if type is not None else None
+        tor.type = type_obj
         tor.note = request.data['note']
         tor.private_note = request.data['privateNote']
         if start_date != str(tor.start_date) or end_date != str(tor.end_date):
@@ -202,6 +204,13 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
             # Reset approved status since we are making a change
             tor.approved = None
         tor.save()
+
+        # Update calendar event in Outlook if applicable
+        graph_token = request.headers.get("X-Microsoft-Graph-Token")
+        expires_on = request.headers.get("X-Microsoft-Graph-Expires-On")
+        if tor.outlook_event_id and graph_token and expires_on:
+            graph_client = get_graph_client(graph_token, int(expires_on))
+            async_to_sync(update_event_in_outlook)(graph_client, tor)
         serialized_tor = TimeOffRequestPrivateSerializer(tor,
             context={'request': request})
         return Response(serialized_tor.data)
