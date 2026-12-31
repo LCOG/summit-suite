@@ -92,8 +92,8 @@
       color="white"
       text-color="black"
       label="Create"
-      :disabled="!formIsFilled()"
-      @click="createTimeOffRequest()"
+      :disabled="!formIsFilled() || formSubmitted"
+      @click="formSubmitted = true; createTimeOffRequest()"
     />
   </div>
 </template>
@@ -130,6 +130,7 @@ let requestTypes: Ref<Array<RequestType>> = ref([])
 let requestType = ref<RequestType | undefined>(undefined)
 let note = ref('')
 let privateNote = ref('')
+let formSubmitted = ref(false)
 
 function formIsFilled(): boolean {
   if (

@@ -92,8 +92,8 @@
       color="white"
       text-color="black"
       label="Update"
-      :disabled="!formIsFilled()"
-      @click="updateTimeOffRequest()"
+      :disabled="!formIsFilled() || formSubmitted"
+      @click="formSubmitted = true; updateTimeOffRequest()"
     />
   </div>
 </template>
@@ -124,6 +124,7 @@ let requestTypes: Ref<Array<RequestType>> = ref([])
 let requestType = ref<RequestType | undefined>(undefined)
 let note = ref('')
 let privateNote = ref('')
+let formSubmitted = ref(false)
 
 function formIsFilled(): boolean {
   if (!!dates.value) {
