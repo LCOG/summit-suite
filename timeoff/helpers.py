@@ -58,7 +58,14 @@ async def add_event_to_outlook(graph_client, tor):
 
 
 async def delete_event_from_outlook(graph_client, event_id):
-    await graph_client.me.events.by_event_id(event_id).delete()
+    try:
+        await graph_client.me.events.by_event_id(event_id).delete()
+    except Exception as e:
+        # Fail silently if event not found (404), likely deleted by the user.
+        if e.response_status_code == 404:
+            pass
+        else:
+            raise e
 
 
 def send_manager_new_timeoff_request_notification(tor):
