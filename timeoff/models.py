@@ -32,6 +32,7 @@ class TimeOffRequest(models.Model):
     approved = models.BooleanField(null=True)
     created_at = models.DateTimeField(auto_now_add=True)
     approved_at = models.DateTimeField(blank=True, null=True)
+    outlook_event_id = models.CharField(max_length=255, blank=True, null=True)
 
     # TODO: Duplicated in TimeOffRequestViewSet action conflicting_responsibilities. Use a generic helper function to handle both?
     # TODO: Cached property? When/how to break cache?

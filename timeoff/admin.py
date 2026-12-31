@@ -20,6 +20,7 @@ class TimeOffRequestAdmin(admin.ModelAdmin):
     list_display = ("pk", "employee", "start_date", "end_date", "approved",
         "created_at")
     form = TimeOffRequestAdminForm
+    readonly_fields = ("outlook_event_id",)
 
 
 @admin.register(RequestType)

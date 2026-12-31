@@ -243,15 +243,24 @@ export const useTimeOffStore = defineStore('timeoff', {
     },
     deleteTimeOffRequest(pk: string) {
       return new Promise((resolve, reject) => {
-        axios({
-          url: `${ apiURL }api/v1/timeoffrequest/${ pk }`, method: 'DELETE'
-        })
-          .then(() => {
-            this.getMyTimeOffRequests()
-            resolve('Successfully deleted time off request')
-          })
-          .catch(e => {
-            handlePromiseError(reject, 'Error deleting time off request', e)
+        const authStore = useAuthStore()
+        authStore.getMSGraphToken(myMSALObj)
+          .then(({token, expiresOn}) => {
+            axios({
+              url: `${ apiURL }api/v1/timeoffrequest/${ pk }`,
+              method: 'DELETE',
+              headers: {
+                'X-Microsoft-Graph-Token': `${token}`,
+                'X-Microsoft-Graph-Expires-On': `${expiresOn}`
+              }
+            })
+              .then(() => {
+                this.getMyTimeOffRequests()
+                resolve('Successfully deleted time off request')
+              })
+              .catch(e => {
+                handlePromiseError(reject, 'Error deleting time off request', e)
+              })
           })
       })
     },

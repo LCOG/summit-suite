@@ -15,7 +15,7 @@ from people.models import Employee
 from timeoff.models import TimeOffRequest, TimeOffRequestTemporaryApprover
 
 
-async def add_request_to_outlook(graph_client, tor):
+async def add_event_to_outlook(graph_client, tor):
     if tor.start_time is not None and tor.end_time is not None:
         start_date_time = (
             f"{tor.start_date}T{tor.start_time}:00"
@@ -55,6 +55,10 @@ async def add_request_to_outlook(graph_client, tor):
         transaction_id=str(uuid.uuid4()),
     )
     return await graph_client.me.events.post(event)
+
+
+async def delete_event_from_outlook(graph_client, event_id):
+    await graph_client.me.events.by_event_id(event_id).delete()
 
 
 def send_manager_new_timeoff_request_notification(tor):

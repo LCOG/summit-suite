@@ -1,19 +1,20 @@
 from asgiref.sync import async_to_sync
 import datetime
 from time import time
+import traceback
 
-from rest_framework import viewsets
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from django.db.models import Q
 
 from mainsite.ms_graph import get_graph_client
-from mainsite.helpers import is_true_string
+from mainsite.helpers import is_true_string, record_error
 from people.models import Employee
 from responsibilities.models import Responsibility
 from timeoff.helpers import (
-    add_request_to_outlook,
+    add_event_to_outlook, delete_event_from_outlook,
     send_employee_manager_approved_timeoff_request_notification,
     send_manager_new_timeoff_request_notification
 )
@@ -171,7 +172,10 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
         expires_on = request.headers.get("X-Microsoft-Graph-Expires-On")
         if graph_token and expires_on:
             graph_client = get_graph_client(graph_token, int(expires_on))
-            async_to_sync(add_request_to_outlook)(graph_client, tor)
+            event = async_to_sync(add_event_to_outlook)(graph_client, tor)
+            if event.id is not None:
+                tor.outlook_event_id = event.id
+                tor.save()
 
         serialized_tor = TimeOffRequestPrivateSerializer(
             tor, context={'request': request})
@@ -214,6 +218,26 @@ class TimeOffRequestViewSet(viewsets.ModelViewSet):
         serialized_tor = TimeOffRequestPrivateSerializer(tor,
             context={'request': request})
         return Response(serialized_tor.data)
+
+    def destroy(self, request, pk=None):
+        # If self.outlook_event_id is set, we should also delete the event from Outlook
+        try:
+            tor = self.get_object()
+            graph_token = request.headers.get("X-Microsoft-Graph-Token")
+            expires_on = request.headers.get("X-Microsoft-Graph-Expires-On")
+            if tor.outlook_event_id and graph_token and expires_on:
+                graph_client = get_graph_client(graph_token, int(expires_on))
+                async_to_sync(delete_event_from_outlook)(
+                    graph_client, tor.outlook_event_id
+                )
+            return super().destroy(request, pk)
+        except Exception as e:
+            message = 'Error deleting TimeOffRequest instance.'
+            record_error(message, e, request, traceback.format_exc())
+            return Response(
+                data=message,
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
     # TODO: Duplicated in TimeOffRequest model property
     # TODO: .conflicting_responsibilities. Use a generic helper function to
