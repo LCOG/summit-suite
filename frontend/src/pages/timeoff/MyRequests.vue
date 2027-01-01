@@ -139,8 +139,9 @@ interface QuasarTimeOffRequestTableRowClickActionProps {
 
 const columns: QTableProps['columns'] = [
   { name: 'dates', label: 'Dates', field: 'start_date', sortable: true, align: 'center' },
+  { name: 'type', label: 'Type', field: 'type_name', align: 'center' },
   { name: 'notes', label: 'Note', field: 'notes', align: 'center', classes: 'table-note' },
-  { name: 'approved', label: 'Acknowledged', field: 'approved', align: 'center' },
+  { name: 'approved', label: 'Approved', field: 'approved', align: 'center' },
   { name: 'actions', label: 'Actions', field: null }
 ]
 

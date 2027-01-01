@@ -192,6 +192,7 @@ const columns: QTableProps['columns'] = [
     name: 'dates', label: 'Dates', field: 'start_date', sortable: true,
     align: 'center'
   },
+  { name: 'type', label: 'Type', field: 'type_name', align: 'center' },
   { name: 'notes', label: 'Notes', field: 'notes', align: 'center' },
   {
     name: 'approve', label: 'Approve?', field: 'approved',

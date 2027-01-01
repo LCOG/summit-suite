@@ -113,7 +113,7 @@
             </q-tooltip>
           </q-icon> -->
           <span v-if="request.note" class="text-italic">
-            - {{ request.note }}
+            - <span v-if="request.type_name">{{ request.type_name }}: </span>{{ request.note }}
           </span>
         </div>
       </ul>
