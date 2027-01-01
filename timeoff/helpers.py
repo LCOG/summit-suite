@@ -72,8 +72,9 @@ async def update_event_in_outlook(graph_client, tor):
     else:
         start_date_time = f"{tor.start_date}T00:00:00"
         # Add 1 day to the end date so the event spans the entire last day
-        end_date = tor.end_date + timedelta(days=1)
-        end_date_time = end_date.strftime('%Y-%m-%d') + "T00:00:00"
+        end_date = (datetime.strptime(tor.end_date, '%Y-%m-%d') +
+                            timedelta(days=1)).strftime('%Y-%m-%d')
+        end_date_time = f"{end_date}T00:00:00"
         is_all_day = True
     # Event prefix
     if tor.type:
