@@ -60,17 +60,26 @@ export const useTimeOffStore = defineStore('timeoff', {
           const endParam = oneYearFromNow.toISOString().split('T')[0]
           dateParam = `&start=${ startParam }&end=${ endParam }`
         }
-        axios(
-          { url: `${ apiURL }api/v1/timeoffrequest?team=True${ dateParam }` }
-        )
-          .then(resp => {
-            this.teamTimeOffRequests = resp.data.results
-            resolve('Successfully got team time off requests')
-          })
-          .catch(e => {
-            handlePromiseError(
-              reject, 'Error getting team time off requests', e
-            )
+        const authStore = useAuthStore()
+        authStore.getMSGraphToken(myMSALObj)
+          // Pass graph token so we can get team calendar events
+          .then(({token, expiresOn}) => {
+            axios({
+              url: `${ apiURL }api/v1/timeoffrequest?team=True${ dateParam }`,
+              headers: {
+                'X-Microsoft-Graph-Token': `${token}`,
+                'X-Microsoft-Graph-Expires-On': `${expiresOn}`
+              }
+            })
+              .then(resp => {
+                this.teamTimeOffRequests = resp.data.results
+                resolve('Successfully got team time off requests')
+              })
+              .catch(e => {
+                handlePromiseError(
+                  reject, 'Error getting team time off requests', e
+                )
+              })
           })
       })
     },
